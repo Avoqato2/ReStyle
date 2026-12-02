@@ -108,10 +108,10 @@ insert into public.garments (id, user_id, image_path, layer, category, name, col
 -- ===========================================================================
 -- Drei Outfits. Outfit 1 und 2 nutzen beide die Lieblingsjeans (..0008),
 -- um den Mehrfach-Einsatz eines Garments zu testen.
-insert into public.outfits (id, user_id, name) values
-  ('a2000000-0000-0000-0000-000000000001','a0000000-0000-0000-0000-000000000001','Casual Freitag'),
-  ('a2000000-0000-0000-0000-000000000002','a0000000-0000-0000-0000-000000000001','Buero Look'),
-  ('a2000000-0000-0000-0000-000000000003','a0000000-0000-0000-0000-000000000001','Sommer mit Kleid');
+insert into public.outfits (id, user_id, name, season) values
+  ('a2000000-0000-0000-0000-000000000001','a0000000-0000-0000-0000-000000000001','Casual Freitag','autumn'),
+  ('a2000000-0000-0000-0000-000000000002','a0000000-0000-0000-0000-000000000001','Buero Look','transitional_season'),
+  ('a2000000-0000-0000-0000-000000000003','a0000000-0000-0000-0000-000000000001','Sommer mit Kleid','summer');
 
 -- outfit_items: pro Zeile ein Teil in einem Outfit, zugeordnet ueber den Layer.
 -- WICHTIG: der 'layer' hier muss exakt dem Layer des Garments entsprechen,
