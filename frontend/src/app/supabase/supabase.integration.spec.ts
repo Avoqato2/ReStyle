@@ -613,12 +613,14 @@ describe.skipIf(process.env['CI'])('Supabase integration', () => {
       const all = await outfitService.getAll();
       const incompleteIds = (await outfitService.getAll({ status: 'incomplete' })).map((o) => o.id);
       const winterIds = (await outfitService.getAll({ seasons: ['winter'] })).map((o) => o.id);
+      const summerIds = (await outfitService.getAll({ seasons: ['winter', 'summer'] })).map((o) => o.id);
 
       expect(all.find((o) => o.id === complete)?.is_complete).toBe(true);
       expect(incompleteIds).toContain(incomplete);
       expect(incompleteIds).not.toContain(complete);
       expect(winterIds).not.toContain(complete);
       expect(winterIds).not.toContain(incomplete);
+      expect(summerIds).toEqual(expect.arrayContaining([complete, incomplete]));
     });
 
     it('becomes incomplete after the shoes are deleted', async () => {
