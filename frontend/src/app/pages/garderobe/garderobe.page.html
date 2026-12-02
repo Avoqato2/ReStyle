@@ -1,15 +1,13 @@
-<app-header></app-header>
-
-<ion-content class="ion-padding">
-  <div class="garderobeTop">
+<ion-content class="pageContent">
+  <div class="pageTop">
     <div class="titleAndButtons">
-      <ion-text class="garderobeTitle">Meine Garderobe</ion-text>
+      <ion-text class="pageHeadLine">Meine Garderobe</ion-text>
       <div class="buttonContainer">
         <ion-icon name="add-circle"></ion-icon>
         <ion-icon name="options-outline"></ion-icon>
       </div>
     </div>
-    <ion-text class="garderobeDescription">Alle meine Teile, ansehen und bearbeiten</ion-text>
+    <ion-text class="pageSubLine">Alle meine Teile, ansehen und bearbeiten</ion-text>
   </div>
   @if (isLoading()) {
     <p>Garderobe wird geladen...</p>
@@ -38,7 +36,7 @@
         @if (layerItems.length > 0) {
           <ion-accordion [value]="layer.value">
             <ion-item slot="header">
-              <div class="accordionHeaderTitle">
+              <div class="componentHeader">
                 <ion-text class="layerLabel">{{ layer.label }}</ion-text>
                 @if (layerItems.length > 1) {
                   <ion-text class="countGarment">{{ layerItems.length }} Teile</ion-text>

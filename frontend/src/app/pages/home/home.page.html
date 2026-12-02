@@ -1,43 +1,50 @@
-<ion-header [translucent]="true">
-  <app-header></app-header>
-</ion-header>
-
-<ion-content [fullscreen]="true">
-  <ion-title>Hallo {{ displayName() }}</ion-title>
-  <ion-text>Entdecke neue Looks in deiner Gaderobe</ion-text>
+<ion-content class="pageContent">
+  <div class="pageTop">
+    <ion-text class="pageHeadLine">Hallo {{ displayName() }}</ion-text>
+    <ion-text class="pageSubLine">Entdecke neue Looks in deiner Gaderobe</ion-text>
+  </div>
 
   <div class="card-button-grid">
-    <app-card-buttons
-      cardIcon="assets/icon/styling.svg"
-      title="LOOK STYLEN"
-      cardDescription="Selbst kombinieren"
-      routerLink="/tabs/styling">
-    </app-card-buttons>
+  <app-card-buttons
+    class="card-styling"
+    cardIcon="accessibility"
+    title="LOOK STYLEN"
+    cardDescription="Selbst kombinieren"
+    routerLink="/tabs/styling">
+  </app-card-buttons>
 
-    <app-card-buttons
-      cardIcon="assets/icon/sparkle.svg"
-      title="IDEEN FINDEN"
-      cardDescription="Neues entdecken"
-      routerLink="/tabs/looks">
-    </app-card-buttons>
+  <app-card-buttons
+    class="card-ideas"
+    cardIcon="sparkles"
+    title="IDEEN FINDEN"
+    cardDescription="Neues entdecken"
+    routerLink="/tabs/looks">
+  </app-card-buttons>
 
-    <app-card-buttons
-      cardIcon="assets/icon/my-looks.svg"
-      title="MEINE LOOKS"
-      cardDescription="Gespeicherte Outfits"
-      routerLink="/tabs/looks">
-    </app-card-buttons>
+  <app-card-buttons
+    class="card-mylooks"
+    cardIcon="assets/icon/my-looks.svg"
+    title="MEINE LOOKS"
+    cardDescription="Gespeicherte Outfits"
+    routerLink="/tabs/looks">
+  </app-card-buttons>
 
-    <app-card-buttons
-      cardIcon="assets/icon/add.svg"
-      title="TEIL HINZUFÜGEN"
-      cardDescription="Gaderobe erweitern"
-      routerLink="/add-garment">
-    </app-card-buttons>
+  <app-card-buttons
+    class="card-add"
+    cardIcon="add-circle"
+    title="TEIL HINZUFÜGEN"
+    cardDescription="Garderobe erweitern"
+    routerLink="/add-garment">
+  </app-card-buttons>
+</div>
+  <div class="imageCardContainer">
+      <app-image-card />
   </div>
-  <app-image-card></app-image-card>
-  <ion-item button routerLink="/tabs/garderobe" lines="none">
-    <ion-label>Meine Garderobe</ion-label>
+  <ion-item class="linkItem" button routerLink="/tabs/garderobe" lines="none">
+    <div class="headerRow">
+      <ion-text class="componentHeader">Meine Garderobe</ion-text>
+      <ion-text class="countGarment">{{ garmentCount() }} {{ garmentCount() === 1 ? 'Teil' : 'Teile' }}</ion-text>
+    </div>
   </ion-item>
   <app-carousel></app-carousel>
 </ion-content>

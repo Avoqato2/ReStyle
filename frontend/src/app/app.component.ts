@@ -5,6 +5,7 @@ import { App } from '@capacitor/app';
 import { IonApp, IonRouterOutlet, IonContent, IonTitle, IonToolbar, IonHeader, IonMenu } from '@ionic/angular';
 
 import { AuthService, type AuthCallbackEvent } from './supabase/services/auth/auth.service';
+import { AppHeaderComponent } from './components/app-header/app-header.component';
 
 interface CallbackTarget {
   url: string;
@@ -38,7 +39,7 @@ export function callbackTarget(event: AuthCallbackEvent): CallbackTarget {
 @Component({
   selector: 'app-root',
   templateUrl: 'app.component.html',
-  imports: [IonHeader, IonToolbar, IonTitle, IonContent, IonApp, IonRouterOutlet, IonMenu],
+  imports: [IonHeader, IonToolbar, IonTitle, IonContent, IonApp, IonRouterOutlet, IonMenu, AppHeaderComponent],
 })
 export class AppComponent {
   private readonly auth = inject(AuthService);
