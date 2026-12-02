@@ -3,6 +3,7 @@ import { provideRouter } from '@angular/router';
 
 import { AuthService } from './services/auth/auth.service';
 import { SUPABASE_CLIENT } from './supabase.client';
+import { environment } from '../../environments/environment';
 import { GarmentService } from './services/garment.service';
 import { OutfitService } from './services/outfit.service';
 import { ProfileService } from './services/profile.service';
@@ -592,6 +593,17 @@ describe.skipIf(process.env['CI'])('Supabase integration', () => {
       const { outfitId } = await createOutfit(['top', 'shoes']);
 
       expect(await isComplete(outfitId)).toBe(false);
+    });
+
+    it('denies anon calling is_complete', async () => {
+      // Ohne Authorization-Header läuft der Request lokal als anon, unabhängig vom Key in environment.ts.
+      const response = await fetch(`${environment.supabaseUrl}/rest/v1/rpc/is_complete`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ o: { id: crypto.randomUUID() } }),
+      });
+
+      expect((await response.json()).code).toBe('42501');
     });
 
     it('becomes incomplete after the shoes are deleted', async () => {

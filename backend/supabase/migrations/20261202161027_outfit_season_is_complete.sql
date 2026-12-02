@@ -23,3 +23,7 @@ as $$
        )
      );
 $$;
+
+-- Nur angemeldete User (AGENTS: anon hat keinen Zugriff), wie delete_garment.
+revoke execute on function public.is_complete(public.outfits) from public, anon;
+grant execute on function public.is_complete(public.outfits) to authenticated;
