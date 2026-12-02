@@ -34,13 +34,13 @@ describe('AppHeaderComponent', () => {
     await router.navigateByUrl('/add-garment');
     fixture.detectChanges();
 
-    expect(fixture.nativeElement.querySelector('.back-button')).toBeTruthy();
+    expect(fixture.nativeElement.querySelector('.ion-back-button')).toBeTruthy();
   });
 
   it('should hide back button on /tabs routes', async () => {
     await router.navigateByUrl('/tabs/home');
     fixture.detectChanges();
 
-    expect(fixture.nativeElement.querySelector('.back-button')).toBeNull();
+    expect(fixture.nativeElement.querySelector('.ion-back-button')).toBeNull();
   });
 });

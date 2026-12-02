@@ -2,7 +2,7 @@
   <ion-toolbar>
     <ion-buttons slot="start">
       @if (showBackButton()) {
-      <ion-back-button default-href="/home"></ion-back-button>
+        <ion-back-button defaultHref="/tabs/home" text=""></ion-back-button>
       }
     </ion-buttons>
 
@@ -11,11 +11,11 @@
     </div>
 
     @if (!showBackButton()) {
-    <ion-buttons slot="end">
-      <ion-button routerLink="/tabs/home">
-        <ion-icon class="profile-icon" src="/assets/icon/PLATZHALTER_Profile.svg" aria-label="Profil"></ion-icon>
-      </ion-button>
-    </ion-buttons>
+      <ion-buttons slot="end">
+        <ion-button routerLink="/tabs/home">
+          <ion-icon class="profile-icon" src="/assets/icon/PLATZHALTER_Profile.svg" aria-label="Profil"></ion-icon>
+        </ion-button>
+      </ion-buttons>
     }
   </ion-toolbar>
 </ion-header>
