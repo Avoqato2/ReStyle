@@ -15,6 +15,7 @@ import {
   IonAccordionGroup,
   IonItem,
   IonSearchbar,
+  IonRouterOutlet,
 } from '@ionic/angular';
 
 import { GarmentService, type Garment } from '../../supabase/services/garment.service';
@@ -52,6 +53,8 @@ export type GarmentWithUrl = Garment & {
   ],
 })
 export class GarderobePage {
+  private routerOutlet = inject(IonRouterOutlet, { optional: true });
+
   constructor() {
     addIcons({ addCircle, optionsOutline, addCircleOutline });
   }
@@ -83,6 +86,17 @@ export class GarderobePage {
 
   async ionViewWillEnter() {
     await this.loadGarments();
+  }
+
+  ionViewDidEnter() {
+    if (this.routerOutlet) {
+      this.routerOutlet.swipeGesture = false;
+    }
+  }
+  ionViewWillLeave() {
+    if (this.routerOutlet) {
+      this.routerOutlet.swipeGesture = true;
+    }
   }
 
   async loadGarments() {

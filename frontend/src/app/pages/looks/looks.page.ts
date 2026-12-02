@@ -1,7 +1,7 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { IonContent, IonHeader, IonTitle, IonToolbar } from '@ionic/angular';
+import { IonContent, IonHeader, IonRouterOutlet, IonTitle, IonToolbar } from '@ionic/angular';
 
 @Component({
   selector: 'app-looks',
@@ -9,4 +9,17 @@ import { IonContent, IonHeader, IonTitle, IonToolbar } from '@ionic/angular';
   styleUrls: ['./looks.page.scss'],
   imports: [IonContent, IonHeader, IonTitle, IonToolbar, CommonModule, FormsModule],
 })
-export class LooksPage {}
+export class LooksPage {
+  private routerOutlet = inject(IonRouterOutlet, { optional: true });
+
+  ionViewDidEnter() {
+    if (this.routerOutlet) {
+      this.routerOutlet.swipeGesture = false;
+    }
+  }
+  ionViewWillLeave() {
+    if (this.routerOutlet) {
+      this.routerOutlet.swipeGesture = true;
+    }
+  }
+}
