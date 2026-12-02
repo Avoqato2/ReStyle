@@ -2,7 +2,7 @@ import { Component, DestroyRef, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router, type NavigationBehaviorOptions } from '@angular/router';
 import { App } from '@capacitor/app';
-import { IonApp, IonRouterOutlet, IonContent, IonTitle, IonToolbar, IonHeader, IonMenu } from '@ionic/angular';
+import { IonApp, IonRouterOutlet } from '@ionic/angular';
 
 import { AuthService, type AuthCallbackEvent } from './supabase/services/auth/auth.service';
 import { AppHeaderComponent } from './components/app-header/app-header.component';
@@ -39,11 +39,11 @@ export function callbackTarget(event: AuthCallbackEvent): CallbackTarget {
 @Component({
   selector: 'app-root',
   templateUrl: 'app.component.html',
-  imports: [IonHeader, IonToolbar, IonTitle, IonContent, IonApp, IonRouterOutlet, IonMenu, AppHeaderComponent],
+  imports: [IonApp, IonRouterOutlet, AppHeaderComponent],
 })
 export class AppComponent {
   private readonly auth = inject(AuthService);
-  private readonly router = inject(Router);
+  public readonly router = inject(Router);
 
   constructor() {
     // Einziger appUrlOpen-Listener der App: Deep Links (restyle://auth/callback…)
@@ -62,5 +62,10 @@ export class AppComponent {
         console.error('Navigation nach Auth-Callback fehlgeschlagen', error);
       });
     });
+  }
+
+  get showHeader(): boolean {
+    // some prüft, ob path entweder login oder register ist
+    return !['/login', '/register'].some((path) => this.router.url.startsWith(path));
   }
 }

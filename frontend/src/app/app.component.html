@@ -1,2 +1,6 @@
-<app-header />
-<ion-router-outlet id="main-content"></ion-router-outlet>
+<ion-app>
+  @if (showHeader) {
+    <app-header />
+  }
+  <ion-router-outlet id="main-content"></ion-router-outlet>
+</ion-app>

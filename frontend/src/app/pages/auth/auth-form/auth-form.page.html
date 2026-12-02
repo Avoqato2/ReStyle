@@ -41,7 +41,7 @@
           <button class="auth-link auth-forgot" type="button" (click)="forgotPassword()">Passwort vergessen?</button>
         }
 
-        <ng-hcaptcha (verify)="onCaptchaVerified($event)" (expired)="onCaptchaExpired()" (error)="onCaptchaError()">
+        <ng-hcaptcha class="captchaClass" (verify)="onCaptchaVerified($event)" (expired)="onCaptchaExpired()" (error)="onCaptchaError()">
         </ng-hcaptcha>
 
         <app-button type="submit" [disabled]="!captchaToken">
