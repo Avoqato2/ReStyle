@@ -1,7 +1,7 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { IonHeader, IonToolbar, IonTitle, IonContent } from '@ionic/angular';
+import { IonHeader, IonToolbar, IonTitle, IonContent, IonRouterOutlet } from '@ionic/angular';
 
 @Component({
   selector: 'app-styling',
@@ -20,4 +20,13 @@ import { IonHeader, IonToolbar, IonTitle, IonContent } from '@ionic/angular';
     FormsModule,
   ],
 })
-export class StylingPage {}
+export class StylingPage {
+  private routerOutlet = inject(IonRouterOutlet);
+
+  ionViewDidEnter() {
+    this.routerOutlet.swipeGesture = false;
+  }
+  ionViewWillLeave() {
+    this.routerOutlet.swipeGesture = true;
+  }
+}

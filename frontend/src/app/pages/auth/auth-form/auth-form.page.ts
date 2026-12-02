@@ -5,7 +5,7 @@ import { AuthService } from '../../../supabase/services/auth/auth.service';
 import { FormsModule } from '@angular/forms';
 import { AppInputComponent } from '../../../components/app-input/app-input.component';
 import { NgHcaptchaModule } from 'ng-hcaptcha';
-import { IonContent } from '@ionic/angular';
+import { IonContent, NavController } from '@ionic/angular';
 import { AppButtonComponent } from '../../../components/app-button/app-button.component';
 
 type AuthMode = 'login' | 'register';
@@ -27,7 +27,9 @@ export class AuthPage {
   captchaToken = '';
 
   private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly navCtrl = inject(NavController);
 
   constructor() {
     this.route.data.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((data) => {
@@ -42,8 +44,6 @@ export class AuthPage {
     this.toastVisible = true;
   }
 
-  private readonly router = inject(Router);
-
   async authWithGoogle(): Promise<void> {
     const result = await this.auth.signInWithGoogle();
 
@@ -51,7 +51,8 @@ export class AuthPage {
       this.showMessage(result.error.message);
       return;
     }
-    await this.router.navigateByUrl('/tabs/home');
+    //setzt /tabs/home als root damit man nd mehr zurückwischen kann
+    await this.navCtrl.navigateRoot('/tabs/home');
   }
 
   async submit(): Promise<void> {
@@ -64,7 +65,13 @@ export class AuthPage {
       this.showMessage(result.error.message);
       return;
     }
-    await this.router.navigateByUrl(this.mode === 'register' ? '/confirmation-mail' : '/tabs/home');
+    if (this.mode === 'register') {
+      await this.router.navigateByUrl('/confirmation-mail', {
+        state: { email: this.email, flow: 'signUp' },
+      });
+    } else {
+      await this.navCtrl.navigateRoot('/tabs/home');
+    }
   }
 
   async forgotPassword(): Promise<void> {

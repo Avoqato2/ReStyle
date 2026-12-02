@@ -2,7 +2,7 @@ import { Component, inject, OnInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ProfileService } from '../../supabase/services/profile.service';
 
-import { IonHeader, IonTitle, IonContent, IonText, IonItem, IonLabel } from '@ionic/angular';
+import { IonHeader, IonTitle, IonContent, IonText, IonItem, IonLabel, IonRouterOutlet } from '@ionic/angular';
 
 import { addIcons } from 'ionicons';
 import { camera } from 'ionicons/icons';
@@ -31,6 +31,8 @@ import { ImageCardComponent } from '../../components/image-card/image-card.compo
   ],
 })
 export class HomePage implements OnInit {
+  private routerOutlet = inject(IonRouterOutlet);
+
   component = AuthPage;
   constructor() {
     addIcons({ camera });
@@ -41,6 +43,15 @@ export class HomePage implements OnInit {
 
   async ngOnInit() {
     await this.getDisplayName();
+  }
+
+  //deaktiviert wischen wenn man im home-bereich ist
+  ionViewDidEnter() {
+    this.routerOutlet.swipeGesture = false;
+  }
+  //wischen wieder aktivieren wenn man home verlässt, damit man es auf anderen pages wieder verwenden kann!
+  ionViewWillLeave() {
+    this.routerOutlet.swipeGesture = true;
   }
 
   // wenn man displayName ändert und wieder auf Home zurückkommt
