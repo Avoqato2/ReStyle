@@ -53,14 +53,14 @@ isOneToOne: false
                   ]
                 },"outfits": {
                   Row: {
-                    "created_at": string,"favorite": boolean,"id": string,"name": string | null,"notes": string | null,"user_id": string
+                    "created_at": string,"favorite": boolean,"id": string,"name": string | null,"notes": string | null,"season": Database["public"]['Enums']["garment_season"],"user_id": string,"is_complete": boolean | null
                   }
-                  ComputedFields: never
+                  ComputedFields: "is_complete"
                   Insert: {
-                    "created_at"?: string,"favorite"?: boolean,"id"?: string,"name"?: string | null,"notes"?: string | null,"user_id"?: string
+                    "created_at"?: string,"favorite"?: boolean,"id"?: string,"name"?: string | null,"notes"?: string | null,"season": Database["public"]['Enums']["garment_season"],"user_id"?: string
                   }
                   Update: {
-                    "created_at"?: string,"favorite"?: boolean,"id"?: string,"name"?: string | null,"notes"?: string | null,"user_id"?: string
+                    "created_at"?: string,"favorite"?: boolean,"id"?: string,"name"?: string | null,"notes"?: string | null,"season"?: Database["public"]['Enums']["garment_season"],"user_id"?: string
                   }
                   Relationships: [
                     {
@@ -96,6 +96,9 @@ isOneToOne: false
                            },
 "delete_own_account":
 { Args: Record<PropertyKey, never>; Returns: undefined
+                           },
+"is_complete":
+{ Args: { "o": Omit<Database["public"]['Tables']["outfits"]['Row'], Database["public"]['Tables']["outfits"]['ComputedFields']> }; Returns: boolean
                            },
 "save_outfit":
 { Args: { "p_outfit_id": string,"p_outfit_items": Json }; Returns: undefined
