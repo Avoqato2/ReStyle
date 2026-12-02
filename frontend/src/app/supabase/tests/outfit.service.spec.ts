@@ -4,7 +4,7 @@ import { SUPABASE_CLIENT } from '../supabase.client';
 import { OutfitService } from '../services/outfit.service';
 import type { Tables } from '../supabase.types';
 
-type Outfit = Tables<'outfits'>;
+type Outfit = Omit<Tables<'outfits'>, 'is_complete'>;
 type Result = { data: unknown; error: unknown };
 
 function outfit(changes: Partial<Outfit> = {}): Outfit {
@@ -14,6 +14,7 @@ function outfit(changes: Partial<Outfit> = {}): Outfit {
     name: null,
     favorite: false,
     notes: null,
+    season: 'summer',
     created_at: '2026-11-27T00:00:00Z',
     ...changes,
   };
