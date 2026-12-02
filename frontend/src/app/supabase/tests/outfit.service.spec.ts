@@ -1,10 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 
 import { SUPABASE_CLIENT } from '../supabase.client';
-import { OutfitService } from '../services/outfit.service';
-import type { Tables } from '../supabase.types';
+import { OutfitService, type Outfit, type OutfitWithStatus } from '../services/outfit.service';
 
-type Outfit = Omit<Tables<'outfits'>, 'is_complete'>;
 type Result = { data: unknown; error: unknown };
 
 function outfit(changes: Partial<Outfit> = {}): Outfit {
@@ -25,7 +23,7 @@ function createQuery(results: Result[]) {
   const calls: { method: string; args: unknown[] }[] = [];
   const next = () => Promise.resolve(results.shift() ?? { data: null, error: null });
   const builder: Record<string, unknown> = {};
-  for (const method of ['select', 'update', 'eq', 'order']) {
+  for (const method of ['select', 'update', 'eq', 'order', 'in', 'ilike']) {
     builder[method] = (...args: unknown[]) => {
       calls.push({ method, args });
       return builder;
@@ -50,17 +48,63 @@ function setup(results: Result[] = []) {
 
 describe('OutfitService', () => {
   describe('getAll', () => {
-    it('sortiert Favoriten zuerst, danach neueste zuerst', async () => {
-      const outfits = [outfit({ id: 'o-2', favorite: true }), outfit()];
+    it('sortiert Favoriten zuerst, danach neueste zuerst, und liefert is_complete mit', async () => {
+      const outfits: OutfitWithStatus[] = [
+        { ...outfit({ id: 'o-2', favorite: true }), is_complete: true },
+        { ...outfit(), is_complete: false },
+      ];
       const { service, client, calls } = setup([{ data: outfits, error: null }]);
 
       await expect(service.getAll()).resolves.toEqual(outfits);
 
       expect(client.from).toHaveBeenCalledWith('outfits');
+      expect(calls.find((c) => c.method === 'select')?.args).toEqual(['*, is_complete']);
       expect(calls.filter((c) => c.method === 'order').map((c) => c.args)).toEqual([
         ['favorite', { ascending: false }],
         ['created_at', { ascending: false }],
       ]);
+    });
+
+    it('wirft bei Fehler', async () => {
+      const error = new Error('db');
+      const { service } = setup([{ data: null, error }]);
+
+      await expect(service.getAll()).rejects.toBe(error);
+    });
+  });
+
+  describe('getAll mit Filter', () => {
+    const FILTER_METHODS = ['in', 'eq', 'ilike'];
+
+    it('bildet jeden Filter auf den passenden PostgREST-Filter ab', async () => {
+      const { service, calls } = setup([{ data: [], error: null }]);
+
+      await service.getAll({ seasons: ['summer', 'spring'], status: 'incomplete', favorite: true, search: 'Büro' });
+
+      expect(calls.filter((c) => FILTER_METHODS.includes(c.method))).toEqual([
+        { method: 'in', args: ['season', ['summer', 'spring']] },
+        { method: 'eq', args: ['is_complete', false] },
+        { method: 'eq', args: ['favorite', true] },
+        { method: 'ilike', args: ['name', '%Büro%'] },
+      ]);
+    });
+
+    it('status complete filtert auf is_complete true', async () => {
+      const { service, calls } = setup([{ data: [], error: null }]);
+
+      await service.getAll({ status: 'complete' });
+
+      expect(calls.filter((c) => FILTER_METHODS.includes(c.method))).toEqual([
+        { method: 'eq', args: ['is_complete', true] },
+      ]);
+    });
+
+    it('ignoriert leere Arrays, fehlenden Status, favorite: false und leeren Suchtext', async () => {
+      const { service, calls } = setup([{ data: [], error: null }]);
+
+      await service.getAll({ seasons: [], favorite: false, search: '' });
+
+      expect(calls.filter((c) => FILTER_METHODS.includes(c.method))).toEqual([]);
     });
   });
 

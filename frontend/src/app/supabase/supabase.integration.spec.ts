@@ -606,6 +606,21 @@ describe.skipIf(process.env['CI'])('Supabase integration', () => {
       expect((await response.json()).code).toBe('42501');
     });
 
+    it('filters outfits by status and season (SCRUM-174)', async () => {
+      const complete = (await createOutfit(['top', 'bottom', 'shoes'])).outfitId;
+      const incomplete = (await createOutfit(['top'])).outfitId;
+
+      const all = await outfitService.getAll();
+      const incompleteIds = (await outfitService.getAll({ status: 'incomplete' })).map((o) => o.id);
+      const winterIds = (await outfitService.getAll({ seasons: ['winter'] })).map((o) => o.id);
+
+      expect(all.find((o) => o.id === complete)?.is_complete).toBe(true);
+      expect(incompleteIds).toContain(incomplete);
+      expect(incompleteIds).not.toContain(complete);
+      expect(winterIds).not.toContain(complete);
+      expect(winterIds).not.toContain(incomplete);
+    });
+
     it('becomes incomplete after the shoes are deleted', async () => {
       const { outfitId, items } = await createOutfit(['top', 'bottom', 'shoes']);
 
