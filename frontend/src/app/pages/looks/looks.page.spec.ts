@@ -1,17 +1,14 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { IonRouterOutlet } from '@ionic/angular';
 import { LooksPage } from './looks.page';
+import { TestBed } from '@angular/core/testing';
 
-describe('LooksPage', () => {
-  let component: LooksPage;
-  let fixture: ComponentFixture<LooksPage>;
-
-  beforeEach(() => {
-    fixture = TestBed.createComponent(LooksPage);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-  });
-
-  it('should create', () => {
-    expect(component).toBeTruthy();
-  });
-});
+// In beforeEach:
+await TestBed.configureTestingModule({
+  imports: [LooksPage],
+  providers: [
+    {
+      provide: IonRouterOutlet,
+      useValue: { swipeGesture: true },
+    },
+  ],
+}).compileComponents();

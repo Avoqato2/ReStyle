@@ -31,7 +31,7 @@ import { ImageCardComponent } from '../../components/image-card/image-card.compo
   ],
 })
 export class HomePage implements OnInit {
-  private routerOutlet = inject(IonRouterOutlet);
+  private routerOutlet = inject(IonRouterOutlet, { optional: true });
 
   component = AuthPage;
   constructor() {
@@ -47,11 +47,15 @@ export class HomePage implements OnInit {
 
   //deaktiviert wischen wenn man im home-bereich ist
   ionViewDidEnter() {
-    this.routerOutlet.swipeGesture = false;
+    if (this.routerOutlet) {
+      this.routerOutlet.swipeGesture = false;
+    }
   }
   //wischen wieder aktivieren wenn man home verlässt, damit man es auf anderen pages wieder verwenden kann!
   ionViewWillLeave() {
-    this.routerOutlet.swipeGesture = true;
+    if (this.routerOutlet) {
+      this.routerOutlet.swipeGesture = true;
+    }
   }
 
   // wenn man displayName ändert und wieder auf Home zurückkommt

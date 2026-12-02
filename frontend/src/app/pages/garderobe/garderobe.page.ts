@@ -53,7 +53,7 @@ export type GarmentWithUrl = Garment & {
   ],
 })
 export class GarderobePage {
-  private routerOutlet = inject(IonRouterOutlet);
+  private routerOutlet = inject(IonRouterOutlet, { optional: true });
 
   constructor() {
     addIcons({ addCircle, optionsOutline, addCircleOutline });
@@ -89,10 +89,14 @@ export class GarderobePage {
   }
 
   ionViewDidEnter() {
-    this.routerOutlet.swipeGesture = false;
+    if (this.routerOutlet) {
+      this.routerOutlet.swipeGesture = false;
+    }
   }
   ionViewWillLeave() {
-    this.routerOutlet.swipeGesture = true;
+    if (this.routerOutlet) {
+      this.routerOutlet.swipeGesture = true;
+    }
   }
 
   async loadGarments() {

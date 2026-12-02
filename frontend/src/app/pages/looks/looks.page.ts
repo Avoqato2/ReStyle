@@ -10,12 +10,16 @@ import { IonContent, IonHeader, IonRouterOutlet, IonTitle, IonToolbar } from '@i
   imports: [IonContent, IonHeader, IonTitle, IonToolbar, CommonModule, FormsModule],
 })
 export class LooksPage {
-  private routerOutlet = inject(IonRouterOutlet);
+  private routerOutlet = inject(IonRouterOutlet, { optional: true });
 
   ionViewDidEnter() {
-    this.routerOutlet.swipeGesture = false;
+    if (this.routerOutlet) {
+      this.routerOutlet.swipeGesture = false;
+    }
   }
   ionViewWillLeave() {
-    this.routerOutlet.swipeGesture = true;
+    if (this.routerOutlet) {
+      this.routerOutlet.swipeGesture = true;
+    }
   }
 }

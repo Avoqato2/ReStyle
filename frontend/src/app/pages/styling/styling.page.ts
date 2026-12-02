@@ -21,12 +21,16 @@ import { IonHeader, IonToolbar, IonTitle, IonContent, IonRouterOutlet } from '@i
   ],
 })
 export class StylingPage {
-  private routerOutlet = inject(IonRouterOutlet);
+  private routerOutlet = inject(IonRouterOutlet, { optional: true });
 
   ionViewDidEnter() {
-    this.routerOutlet.swipeGesture = false;
+    if (this.routerOutlet) {
+      this.routerOutlet.swipeGesture = false;
+    }
   }
   ionViewWillLeave() {
-    this.routerOutlet.swipeGesture = true;
+    if (this.routerOutlet) {
+      this.routerOutlet.swipeGesture = true;
+    }
   }
 }
