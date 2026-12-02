@@ -3,8 +3,6 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink } from '@angular/router';
 import { filter, map, startWith } from 'rxjs';
 import { IonButton, IonButtons, IonHeader, IonIcon, IonToolbar, IonBackButton } from '@ionic/angular';
-import { addIcons } from 'ionicons';
-import { chevronBackOutline } from 'ionicons/icons';
 
 @Component({
   selector: 'app-header',
@@ -15,10 +13,6 @@ import { chevronBackOutline } from 'ionicons/icons';
 })
 export class AppHeaderComponent {
   private readonly router = inject(Router);
-
-  constructor() {
-    addIcons({ chevronBackOutline });
-  }
 
   private readonly currentUrl = toSignal(
     this.router.events.pipe(

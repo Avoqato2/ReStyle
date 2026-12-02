@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
+import { provideIonicAngular } from '@ionic/angular';
 import { describe, beforeEach, it, expect } from 'vitest';
 
 import { AppHeaderComponent } from './app-header.component';
@@ -13,6 +14,7 @@ describe('AppHeaderComponent', () => {
     await TestBed.configureTestingModule({
       imports: [AppHeaderComponent],
       providers: [
+        provideIonicAngular(),
         provideRouter([
           { path: 'tabs/home', component: AppHeaderComponent },
           { path: 'add-garment', component: AppHeaderComponent },
@@ -34,13 +36,13 @@ describe('AppHeaderComponent', () => {
     await router.navigateByUrl('/add-garment');
     fixture.detectChanges();
 
-    expect(fixture.nativeElement.querySelector('.ion-back-button')).toBeTruthy();
+    expect(fixture.nativeElement.querySelector('ion-back-button')).toBeTruthy();
   });
 
   it('should hide back button on /tabs routes', async () => {
     await router.navigateByUrl('/tabs/home');
     fixture.detectChanges();
 
-    expect(fixture.nativeElement.querySelector('.ion-back-button')).toBeNull();
+    expect(fixture.nativeElement.querySelector('ion-back-button')).toBeNull();
   });
 });
