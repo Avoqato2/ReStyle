@@ -3,6 +3,7 @@ import { provideRouter } from '@angular/router';
 
 import { AuthService } from './services/auth/auth.service';
 import { SUPABASE_CLIENT } from './supabase.client';
+import { environment } from '../../environments/environment';
 import { GarmentService } from './services/garment.service';
 import { OutfitService } from './services/outfit.service';
 import { ProfileService } from './services/profile.service';
@@ -64,6 +65,7 @@ describe.skipIf(process.env['CI'])('Supabase integration', () => {
 
     const outfit = await outfitService.create({
       name: 'Integration Test Outfit',
+      season: 'summer',
     });
     testOutfitId = outfit.id;
     logCall('OutfitService.create', { table: 'outfits', data: outfit }, outfit);
@@ -328,6 +330,7 @@ describe.skipIf(process.env['CI'])('Supabase integration', () => {
       try {
         const created = await outfitService.create({
           name: 'Temporary Integration Outfit',
+          season: 'summer',
         });
         createdId = created.id;
         logCall('OutfitService.create', { table: 'outfits', data: created }, created);
@@ -385,7 +388,7 @@ describe.skipIf(process.env['CI'])('Supabase integration', () => {
     }
 
     async function createOutfit(items: { layer: 'top' | 'bottom'; garment_id: string }[]): Promise<string> {
-      const outfit = await outfitService.create({ name: 'Delete Test Outfit' });
+      const outfit = await outfitService.create({ name: 'Delete Test Outfit', season: 'summer' });
       outfitIds.push(outfit.id);
       await outfitService.saveItems(outfit.id, items);
       return outfit.id;
@@ -492,6 +495,123 @@ describe.skipIf(process.env['CI'])('Supabase integration', () => {
       const updated = await garmentService.setFavorite(favoriteId as string, false);
 
       expect(updated.favorite).toBe(false);
+    });
+  });
+
+  describe('Outfit season + is_complete (SCRUM-172)', () => {
+    type Layer = 'top' | 'bottom' | 'shoes' | 'full_body';
+    const CATEGORY = { top: 't_shirt', bottom: 'jeans', shoes: 'sneakers', full_body: 'dress' } as const;
+    const garmentIds: string[] = [];
+    const outfitIds: string[] = [];
+
+    async function createGarment(layer: Layer): Promise<string> {
+      const garment = await garmentService.create({
+        image_path: `integration-test/status-${layer}-${Date.now()}.png`,
+        layer,
+        category: CATEGORY[layer],
+        colors: ['blue'],
+        seasons: ['summer'],
+      });
+      garmentIds.push(garment.id);
+      return garment.id;
+    }
+
+    // Legt ein Outfit mit je einem neuen Garment pro Layer an.
+    async function createOutfit(layers: Layer[]): Promise<{ outfitId: string; items: Record<string, string> }> {
+      const items: Record<string, string> = {};
+      for (const layer of layers) {
+        items[layer] = await createGarment(layer);
+      }
+      const outfit = await outfitService.create({ name: 'Status Test Outfit', season: 'summer' });
+      outfitIds.push(outfit.id);
+      await outfitService.saveItems(
+        outfit.id,
+        layers.map((layer) => ({ layer, garment_id: items[layer] })),
+      );
+      return { outfitId: outfit.id, items };
+    }
+
+    async function isComplete(outfitId: string): Promise<boolean | undefined> {
+      const { data, error } = await TestBed.inject(SUPABASE_CLIENT)
+        .from('outfits')
+        .select('id, is_complete')
+        .eq('id', outfitId)
+        .single();
+      if (error) {
+        throw error;
+      }
+      return (data as unknown as { is_complete: boolean }).is_complete;
+    }
+
+    afterAll(async () => {
+      // afterEach hat bereits abgemeldet: zum Aufräumen erneut anmelden.
+      await loginAsTestUser();
+      for (const id of outfitIds) {
+        await outfitService.delete(id).catch(() => undefined);
+      }
+      for (const id of garmentIds) {
+        await garmentService.delete(id, { deleteOutfits: true }).catch(() => undefined);
+      }
+      await logout();
+    });
+
+    it('rejects an outfit without season', async () => {
+      const { error } = await TestBed.inject(SUPABASE_CLIENT)
+        .from('outfits')
+        .insert({ name: 'No Season' } as never)
+        .select()
+        .single();
+
+      expect(error?.code).toBe('23502');
+    });
+
+    it('stores the season of a new outfit', async () => {
+      const { outfitId } = await createOutfit(['top']);
+
+      expect((await outfitService.getById(outfitId))?.season).toBe('summer');
+    });
+
+    it('is complete with top, bottom and shoes', async () => {
+      const { outfitId } = await createOutfit(['top', 'bottom', 'shoes']);
+
+      expect(await isComplete(outfitId)).toBe(true);
+    });
+
+    it('is complete with full_body and shoes', async () => {
+      const { outfitId } = await createOutfit(['full_body', 'shoes']);
+
+      expect(await isComplete(outfitId)).toBe(true);
+    });
+
+    it('is incomplete without shoes', async () => {
+      const { outfitId } = await createOutfit(['top', 'bottom']);
+
+      expect(await isComplete(outfitId)).toBe(false);
+    });
+
+    it('is incomplete with top and shoes but no bottom', async () => {
+      const { outfitId } = await createOutfit(['top', 'shoes']);
+
+      expect(await isComplete(outfitId)).toBe(false);
+    });
+
+    it('denies anon calling is_complete', async () => {
+      // Ohne Authorization-Header läuft der Request lokal als anon, unabhängig vom Key in environment.ts.
+      const response = await fetch(`${environment.supabaseUrl}/rest/v1/rpc/is_complete`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ o: { id: crypto.randomUUID() } }),
+      });
+
+      expect((await response.json()).code).toBe('42501');
+    });
+
+    it('becomes incomplete after the shoes are deleted', async () => {
+      const { outfitId, items } = await createOutfit(['top', 'bottom', 'shoes']);
+
+      await garmentService.delete(items['shoes'], { deleteOutfits: false });
+
+      expect(await isComplete(outfitId)).toBe(false);
     });
   });
 

@@ -21,6 +21,7 @@ Braucht F04. Basis für spätere Empfehlungen und Social.
 - Neues Outfit = `create` + `saveItems`. Nicht atomar: schlägt `saveItems` fehl, Outfit wieder löschen.
 - Liste inkl. Teile in einem Request: `.select('id, name, created_at, outfit_items(layer, garments(*))')`
 - `outfits.favorite` (bool, Default `false`) und `outfits.notes` (≤1000) seit SCRUM-156. UI fehlt noch.
+- `outfits.season` (Hauptsaison, Pflicht beim Anlegen) und berechnetes Feld `is_complete` seit SCRUM-172. Der Speichern-Dialog muss die Saison abfragen.
 
 ## Offen
 - Vorschau laut Confluence 3 Bilder, mit `outer`/`full_body` sind es 2–4.
