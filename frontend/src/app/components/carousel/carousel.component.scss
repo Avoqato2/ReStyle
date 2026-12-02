@@ -1,9 +1,10 @@
 :host {
   --carousel-item-width: 100px;
   --carousel-item-height: 125px;
-  --page-side-padding: var(--rs-space-3);
+  --page-side-padding: var(--rs-space-5);
   display: block;
-  // Zieht das Carousel über das Padding von ion-content hinaus bis zum Bildschirmrand
+  // Carousel bis zum Bildschirmrand
+  // Für die Zukunft: man kann auch margin-inline statt margin-left & margin-right verwenden
   margin-inline: calc(var(--page-side-padding) * -1);
 }
 
@@ -33,9 +34,9 @@ ion-col {
   flex: 0 0 var(--carousel-item-width);
   inline-size: var(--carousel-item-width);
   block-size: var(--carousel-item-height);
-  padding: var(--rs-space-1); // PRÜFEN: war 5px
+  padding: var(--rs-space-1);
   color: var(--rs-color-text-primary);
-  border: var(--rs-border-width) solid var(--rs-color-border-default); // PRÜFEN: war border-style solid ohne Farbe/Breite
+  border: var(--rs-border-width) solid var(--rs-color-border-default);
   border-radius: var(--rs-radius-lg);
 
   img {
