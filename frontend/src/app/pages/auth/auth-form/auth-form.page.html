@@ -5,9 +5,9 @@
         <h1 id="auth-title">
           {{ mode === 'login' ? 'Willkommen!' : 'Konto erstellen' }}
         </h1>
-          <p>
-            {{ mode === 'login' ? 'Bereit für deinen heutigen Look?' : 'Deine Garderobe beginnt hier!' }}
-          </p>
+        <p>
+          {{ mode === 'login' ? 'Bereit für deinen heutigen Look?' : 'Deine Garderobe beginnt hier!' }}
+        </p>
       </header>
 
       <img
@@ -15,7 +15,7 @@
         src="assets/branding/restyle-logo.svg"
         alt="ReStyle — style what you already own"
         width="150"
-        height="150"/>
+        height="150" />
 
       <form class="auth-form" (ngSubmit)="submit()">
         <div class="auth-fields">
@@ -26,7 +26,7 @@
             autocomplete="email"
             [(ngModel)]="email"
             placeholder="user@email.com"
-            [required]="true"/>
+            [required]="true" />
 
           <app-input
             label="Passwort:"
@@ -34,18 +34,14 @@
             type="password"
             [autocomplete]="mode === 'login' ? 'current-password' : 'new-password'"
             [(ngModel)]="password"
-            [required]="true"/>
+            [required]="true" />
         </div>
 
         @if (mode === 'login') {
-          <button class="auth-link auth-forgot" type="button" (click)="forgotPassword()">Passwort vergessen?
-          </button>
+          <button class="auth-link auth-forgot" type="button" (click)="forgotPassword()">Passwort vergessen?</button>
         }
 
-        <ng-hcaptcha
-          (verify)="onCaptchaVerified($event)"
-          (expired)="onCaptchaExpired()"
-          (error)="onCaptchaError()">
+        <ng-hcaptcha (verify)="onCaptchaVerified($event)" (expired)="onCaptchaExpired()" (error)="onCaptchaError()">
         </ng-hcaptcha>
 
         <app-button type="submit" [disabled]="!captchaToken">
@@ -53,9 +49,9 @@
         </app-button>
 
         @if (toastVisible) {
-            <p class="auth-error" role="alert">
-              {{ toastMessage }}
-            </p>
+          <p class="auth-error" role="alert">
+            {{ toastMessage }}
+          </p>
         }
       </form>
     </section>
