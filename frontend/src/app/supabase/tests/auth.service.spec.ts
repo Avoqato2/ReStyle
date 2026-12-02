@@ -268,6 +268,25 @@ describe('AuthService', () => {
       ).toEqual({ type: 'link_invalid', flow: 'recovery' });
     });
 
+    it('prefers token_hash over code for recovery', async () => {
+      const service = createService();
+      await flush();
+
+      const event = await service.handleCallbackUrl('restyle://auth/callback?flow=recovery&token_hash=th&code=abc');
+
+      expect(mock.auth.verifyOtp).toHaveBeenCalledWith({ type: 'recovery', token_hash: 'th' });
+      expect(mock.auth.exchangeCodeForSession).not.toHaveBeenCalled();
+      expect(event).toEqual({ type: 'password_recovery' });
+    });
+
+    it('ignores token_hash for google', async () => {
+      const service = createService();
+
+      await service.handleCallbackUrl('restyle://auth/callback?flow=google&token_hash=th');
+
+      expect(mock.auth.verifyOtp).not.toHaveBeenCalled();
+    });
+
     it('ignores token_hash for signup', async () => {
       const service = createService();
 
