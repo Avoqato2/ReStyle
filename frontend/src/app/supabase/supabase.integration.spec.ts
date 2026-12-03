@@ -301,6 +301,57 @@ describe.skipIf(process.env['CI'])('Supabase integration', () => {
     });
   });
 
+  describe('GarmentService filter (SCRUM-173)', () => {
+    const garmentIds: string[] = [];
+    let blueTop: string;
+    let redBottom: string;
+
+    beforeAll(async () => {
+      await loginAsTestUser();
+      const top = await garmentService.create({
+        image_path: `integration-test/filter-top-${Date.now()}.png`,
+        layer: 'top',
+        category: 't_shirt',
+        colors: ['blue', 'white'],
+        seasons: ['summer'],
+        name: 'Filter 50% Shirt',
+      });
+      const bottom = await garmentService.create({
+        image_path: `integration-test/filter-bottom-${Date.now()}.png`,
+        layer: 'bottom',
+        category: 'jeans',
+        colors: ['red'],
+        seasons: ['winter'],
+        name: 'Filter 500 Jeans',
+      });
+      blueTop = top.id;
+      redBottom = bottom.id;
+      garmentIds.push(top.id, bottom.id);
+      await logout();
+    });
+
+    afterAll(async () => {
+      await loginAsTestUser();
+      for (const id of garmentIds) {
+        await garmentService.delete(id, { deleteOutfits: true }).catch(() => undefined);
+      }
+      await logout();
+    });
+
+    it('combines filters with AND and values within a filter with OR', async () => {
+      const ids = (await garmentService.getAll({ colors: ['blue', 'green'], layers: ['top', 'shoes'] })).map((g) => g.id);
+
+      expect(ids).toContain(blueTop);
+      expect(ids).not.toContain(redBottom);
+    });
+
+    it('finds by name and treats % literally', async () => {
+      const ids = (await garmentService.getAll({ search: '50%' })).map((g) => g.id);
+
+      expect(ids).toEqual([blueTop]);
+    });
+  });
+
   describe('OutfitService', () => {
     it('loads outfits and their outfit items', async () => {
       const outfits = await outfitService.getAll();
