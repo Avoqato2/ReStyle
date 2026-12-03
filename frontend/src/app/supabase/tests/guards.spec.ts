@@ -124,7 +124,7 @@ describe('guards', () => {
     it('redirects to home with a session', () => {
       status.set('authenticated');
 
-      expect(url(run(guestGuard).result())).toBe('/home');
+      expect(url(run(guestGuard).result())).toBe('/tabs/home');
     });
 
     it('allows access without a session', () => {
