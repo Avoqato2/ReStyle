@@ -380,18 +380,18 @@ describe('AuthService', () => {
     it('resends the signup mail with the signup redirect', async () => {
       const service = createService();
 
-      expect(await service.resendConfirmation('anna@example.com')).toEqual({ ok: true, data: undefined });
+      expect(await service.resendConfirmation('anna@example.com', CAPTCHA_TOKEN)).toEqual({ ok: true, data: undefined });
       expect(mock.auth.resend).toHaveBeenCalledWith({
         type: 'signup',
         email: 'anna@example.com',
-        options: { emailRedirectTo: callbackUrl('signup') },
+        options: { emailRedirectTo: callbackUrl('signup'), captchaToken: CAPTCHA_TOKEN },
       });
     });
 
     it('starts the countdown for the normalized address on success', async () => {
       const service = createService();
 
-      await service.resendConfirmation(' Anna@Example.com ');
+      await service.resendConfirmation(' Anna@Example.com ', CAPTCHA_TOKEN);
 
       expect(service.signupResend()).toEqual({
         email: 'anna@example.com',
@@ -406,7 +406,7 @@ describe('AuthService', () => {
       });
       const service = createService();
 
-      expect(await service.resendConfirmation('anna@example.com')).toEqual({
+      expect(await service.resendConfirmation('anna@example.com', CAPTCHA_TOKEN)).toEqual({
         ok: false,
         error: authError('rate_limited'),
       });
@@ -417,14 +417,14 @@ describe('AuthService', () => {
       mock.auth.resend.mockRejectedValue(new TypeError('Failed to fetch'));
       const service = createService();
 
-      expect(await service.resendConfirmation('anna@example.com')).toEqual({ ok: false, error: authError('network') });
+      expect(await service.resendConfirmation('anna@example.com', CAPTCHA_TOKEN)).toEqual({ ok: false, error: authError('network') });
       expect(service.signupResend()).toBeNull();
     });
 
     it('does not touch recoveryResend', async () => {
       const service = createService();
 
-      await service.resendConfirmation('anna@example.com');
+      await service.resendConfirmation('anna@example.com', CAPTCHA_TOKEN);
 
       expect(service.recoveryResend()).toBeNull();
     });
@@ -432,7 +432,9 @@ describe('AuthService', () => {
     it('reuses the running promise for repeated calls', () => {
       const service = createService();
 
-      expect(service.resendConfirmation('anna@example.com')).toBe(service.resendConfirmation('anna@example.com'));
+      expect(service.resendConfirmation('anna@example.com', CAPTCHA_TOKEN)).toBe(
+        service.resendConfirmation('anna@example.com', CAPTCHA_TOKEN),
+      );
     });
   });
 
