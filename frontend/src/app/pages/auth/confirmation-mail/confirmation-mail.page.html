@@ -1,4 +1,4 @@
-<app-header variant="sub" backHref="/login"/>
+<app-header variant="sub" backHref="/login" />
 <ion-content>
   <main class="confirmation-mail-screen">
     <section class="confirmation-mail-content" aria-labelledby="confirmation-mail-title">
@@ -8,6 +8,15 @@
         </h1>
         <p>Keine E-Mail erhalten? Prüfe auch deinen Spam-Ordner.</p>
       </header>
+
+      @if (toastVisible) {
+      <p class="auth-error" role="alert">
+        {{ toastMessage }}
+      </p>
+      }
+      <app-button (click)="resend()" [disabled]="!email || isSending">
+        {{ isSending ? 'Wird gesendet...' : 'Mail erneut senden' }}
+      </app-button>
       <app-button routerLink="/login" routerDirection="root">Zurück zum Login</app-button>
     </section>
   </main>

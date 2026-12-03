@@ -64,7 +64,13 @@ export class AuthPage {
       this.showMessage(result.error.message);
       return;
     }
-    await this.router.navigateByUrl(this.mode === 'register' ? '/confirmation-mail' : '/tabs/home');
+    if (this.mode === 'register') {
+      await this.router.navigate(['/confirmation-mail'], {
+        state: { email: this.email },
+      });
+    } else {
+      await this.router.navigateByUrl('/tabs/home');
+    }
   }
 
   async forgotPassword(): Promise<void> {
