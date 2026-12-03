@@ -49,6 +49,7 @@ function createAuthMock() {
     }),
     getSession: vi.fn().mockResolvedValue({ data: { session: null }, error: null }),
     exchangeCodeForSession: vi.fn().mockResolvedValue({ data: { session: fakeSession(), user: null }, error: null }),
+    verifyOtp: vi.fn().mockResolvedValue({ data: { session: fakeSession(), user: null }, error: null }),
     signUp: vi.fn().mockResolvedValue({ data: { user: fakeSession().user, session: null }, error: null }),
     resend: vi.fn().mockResolvedValue({ data: {}, error: null }),
     signInWithPassword: vi.fn().mockResolvedValue({
@@ -227,6 +228,73 @@ describe('AuthService', () => {
         type: 'link_invalid',
         flow: 'recovery',
       });
+    });
+
+    it('verifies a recovery token_hash', async () => {
+      const service = createService();
+      const events: AuthCallbackEvent[] = [];
+      service.callbackEvents.subscribe((event) => events.push(event));
+      await flush();
+
+      const event = await service.handleCallbackUrl(
+        'restyle://auth/callback?flow=recovery&token_hash=th&type=recovery',
+      );
+
+      expect(mock.auth.verifyOtp).toHaveBeenCalledWith({ type: 'recovery', token_hash: 'th' });
+      expect(mock.auth.exchangeCodeForSession).not.toHaveBeenCalled();
+      expect(event).toEqual({ type: 'password_recovery' });
+      expect(events).toEqual([{ type: 'password_recovery' }]);
+      expect(service.status()).toBe('authenticated');
+    });
+
+    it('maps a failed recovery verify to link_invalid', async () => {
+      mock.auth.verifyOtp.mockResolvedValue({
+        data: { session: null, user: null },
+        error: new AuthApiError('Email link is invalid or has expired', 403, 'otp_expired'),
+      });
+      const service = createService();
+
+      expect(
+        await service.handleCallbackUrl('restyle://auth/callback?flow=recovery&token_hash=th&type=recovery'),
+      ).toEqual({ type: 'link_invalid', flow: 'recovery' });
+    });
+
+    it('maps a rejected recovery verify to link_invalid', async () => {
+      mock.auth.verifyOtp.mockRejectedValue(new TypeError('Failed to fetch'));
+      const service = createService();
+
+      expect(
+        await service.handleCallbackUrl('restyle://auth/callback?flow=recovery&token_hash=th&type=recovery'),
+      ).toEqual({ type: 'link_invalid', flow: 'recovery' });
+    });
+
+    it('prefers token_hash over code for recovery', async () => {
+      const service = createService();
+      await flush();
+
+      const event = await service.handleCallbackUrl('restyle://auth/callback?flow=recovery&token_hash=th&code=abc');
+
+      expect(mock.auth.verifyOtp).toHaveBeenCalledWith({ type: 'recovery', token_hash: 'th' });
+      expect(mock.auth.exchangeCodeForSession).not.toHaveBeenCalled();
+      expect(event).toEqual({ type: 'password_recovery' });
+    });
+
+    it('ignores token_hash for google', async () => {
+      const service = createService();
+
+      await service.handleCallbackUrl('restyle://auth/callback?flow=google&token_hash=th');
+
+      expect(mock.auth.verifyOtp).not.toHaveBeenCalled();
+    });
+
+    it('ignores token_hash for signup', async () => {
+      const service = createService();
+
+      expect(await service.handleCallbackUrl('restyle://auth/callback?flow=signup&token_hash=th')).toEqual({
+        type: 'link_invalid',
+        flow: 'signup',
+      });
+      expect(mock.auth.verifyOtp).not.toHaveBeenCalled();
     });
 
     it('maps a failed Google exchange to oauth_failed', async () => {
@@ -506,7 +574,7 @@ describe('AuthService', () => {
       expect(service.status()).toBe('unauthenticated');
       expect(service.user()).toBeNull();
       expect(service.signOutReason()).toBe('user');
-      expect(navigate).toHaveBeenCalledWith('/auth/login');
+      expect(navigate).toHaveBeenCalledWith('/login');
     });
 
     it('runs registered cleanup hooks after the logout, in order', async () => {
@@ -540,7 +608,7 @@ describe('AuthService', () => {
       await service.signOut();
 
       expect(second).toHaveBeenCalled();
-      expect(navigate).toHaveBeenCalledWith('/auth/login');
+      expect(navigate).toHaveBeenCalledWith('/login');
       error.mockRestore();
     });
 
@@ -551,7 +619,7 @@ describe('AuthService', () => {
       await service.signOut();
 
       expect(service.status()).toBe('unauthenticated');
-      expect(navigate).toHaveBeenCalledWith('/auth/login');
+      expect(navigate).toHaveBeenCalledWith('/login');
     });
 
     it('reuses the running promise for repeated calls', async () => {
@@ -574,7 +642,7 @@ describe('AuthService', () => {
 
       expect(service.status()).toBe('unauthenticated');
       expect(service.signOutReason()).toBe('expired');
-      expect(navigate).toHaveBeenCalledWith('/auth/login');
+      expect(navigate).toHaveBeenCalledWith('/login');
     });
 
     it('treats an invalid stored session during start-up as expired', () => {

@@ -34,3 +34,62 @@
 /* @import "@ionic/angular/css/palettes/dark.always.css"; */
 /* @import "@ionic/angular/css/palettes/dark.class.css"; */
 //@import '@ionic/angular/css/palettes/dark.system.css';
+
+.pageHeadLine {
+  font-family: var(--rs-font-heading);
+  font-size: var(--rs-font-size-llg);
+  font-weight: var(--rs-font-weight-bold);
+}
+
+.pageSubLine {
+  font-family: var(--ion-font-family);
+  font-size: var(--rs-font-size-md);
+}
+
+.pageTop {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--rs-space-1);
+  margin-top: 100px;
+  margin-bottom: var(--rs-space-5);
+  margin-left: var(--rs-space-1);
+}
+
+.componentHeader {
+  font-family: var(--rs-font-heading);
+  font-size: var(--rs-font-size-lg);
+  font-weight: var(--rs-font-weight-semibold);
+  display: flex;
+  align-items: baseline;
+  gap: var(--rs-space-2);
+}
+
+ion-item.linkItem {
+  --background: transparent;
+  --background-hover: transparent;
+  --background-activated: transparent;
+  --background-focused: transparent;
+  --ripple-color: transparent; // beim Antippen kein grauer Effekt
+  --padding-start: 0;
+  --padding-end: 0;
+}
+
+ion-content.pageContent {
+  --padding-top: var(--rs-space-1);
+  --padding-bottom: var(--rs-space-2);
+  --padding-start: var(--rs-space-5);
+  --padding-end: var(--rs-space-5);
+}
+
+.countGarment {
+  font-family: var(--ion-font-family);
+  font-size: var(--rs-font-size-sm);
+  color: var(--rs-color-text-muted);
+}
+
+.headerRow {
+  display: flex;
+  align-items: baseline;
+  gap: var(--rs-space-5);
+}

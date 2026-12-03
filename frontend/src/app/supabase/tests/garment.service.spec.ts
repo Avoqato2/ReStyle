@@ -34,7 +34,7 @@ function createQuery(results: Result[]) {
   const calls: { method: string; args: unknown[] }[] = [];
   const next = () => Promise.resolve(results.shift() ?? { data: null, error: null });
   const builder: Record<string, unknown> = {};
-  for (const method of ['select', 'insert', 'update', 'eq', 'order']) {
+  for (const method of ['select', 'insert', 'update', 'eq', 'order', 'in', 'overlaps', 'ilike']) {
     builder[method] = (...args: unknown[]) => {
       calls.push({ method, args });
       return builder;
@@ -96,6 +96,51 @@ describe('GarmentService', () => {
       const { service } = setup({ garmentResults: [{ data: null, error }] });
 
       await expect(service.getAll()).rejects.toBe(error);
+    });
+  });
+
+  describe('getAll mit Filter', () => {
+    const FILTER_METHODS = ['in', 'overlaps', 'eq', 'ilike'];
+
+    it('bildet jeden Filter auf den passenden PostgREST-Filter ab', async () => {
+      const { service, calls } = setup({ garmentResults: [{ data: [], error: null }] });
+
+      await service.getAll({
+        layers: ['top', 'outer'],
+        categories: ['hoodie'],
+        colors: ['blue', 'black'],
+        seasons: ['winter'],
+        favorite: true,
+        search: 'Jacke',
+      });
+
+      expect(calls.filter((c) => FILTER_METHODS.includes(c.method))).toEqual([
+        { method: 'in', args: ['layer', ['top', 'outer']] },
+        { method: 'in', args: ['category', ['hoodie']] },
+        { method: 'overlaps', args: ['colors', ['blue', 'black']] },
+        { method: 'overlaps', args: ['seasons', ['winter']] },
+        { method: 'eq', args: ['favorite', true] },
+        { method: 'ilike', args: ['name', '%Jacke%'] },
+      ]);
+    });
+
+    it('ignoriert leere Arrays, favorite: false und leeren Suchtext', async () => {
+      const { service, calls } = setup({ garmentResults: [{ data: [], error: null }] });
+
+      await service.getAll({ layers: [], categories: [], colors: [], seasons: [], favorite: false, search: '  ' });
+
+      expect(calls.filter((c) => FILTER_METHODS.includes(c.method))).toEqual([]);
+    });
+
+    it('behält die Sortierung mit Filter bei', async () => {
+      const { service, calls } = setup({ garmentResults: [{ data: [], error: null }] });
+
+      await service.getAll({ colors: ['red'] });
+
+      expect(calls.filter((c) => c.method === 'order')).toEqual([
+        { method: 'order', args: ['favorite', { ascending: false }] },
+        { method: 'order', args: ['created_at', { ascending: false }] },
+      ]);
     });
   });
 
