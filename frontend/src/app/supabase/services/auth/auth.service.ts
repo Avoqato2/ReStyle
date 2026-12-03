@@ -227,7 +227,14 @@ export class AuthService {
         : { type: 'oauth_failed', error: authError('oauth_failed') };
     }
 
-    const exchange = callback.code ? await this.exchangeCode(callback.code) : { ok: false as const };
+    // Recovery-Links tragen `token_hash` statt eines /verify-Redirects: Mail-Scanner rufen
+    // /verify vorab auf und verbrauchen den Token, der `token_hash` wird erst hier eingelöst.
+    const exchange =
+      flow === 'recovery' && callback.tokenHash
+        ? await this.verifyRecovery(callback.tokenHash)
+        : callback.code
+          ? await this.exchangeCode(callback.code)
+          : { ok: false as const };
 
     if (exchange.ok) {
       switch (flow) {
@@ -258,6 +265,19 @@ export class AuthService {
   private async exchangeCode(code: string): Promise<{ ok: boolean; error?: AuthError }> {
     try {
       const { data, error } = await this.supabase.auth.exchangeCodeForSession(code);
+      if (error || !data.session) {
+        return { ok: false, error: mapAuthError(error) };
+      }
+      this.applySession(data.session);
+      return { ok: true };
+    } catch (error) {
+      return { ok: false, error: mapAuthError(error) };
+    }
+  }
+
+  private async verifyRecovery(tokenHash: string): Promise<{ ok: boolean; error?: AuthError }> {
+    try {
+      const { data, error } = await this.supabase.auth.verifyOtp({ type: 'recovery', token_hash: tokenHash });
       if (error || !data.session) {
         return { ok: false, error: mapAuthError(error) };
       }

@@ -1,7 +1,8 @@
 import { Injectable, inject } from '@angular/core';
 
 import { SUPABASE_CLIENT } from '../supabase.client';
-import type { Tables, TablesInsert, TablesUpdate } from '../supabase.types';
+import type { Enums, Tables, TablesInsert, TablesUpdate } from '../supabase.types';
+import { namePattern } from './search';
 
 // Dieser Typ beschreibt ein Kleidungsstück, wie es aus der Datenbank gelesen wird.
 export type Garment = Tables<'garments'>;
@@ -14,6 +15,16 @@ type GarmentUpdate = TablesUpdate<'garments'>;
 
 // id und image_path vergibt createWithImage selbst, user_id setzt die DB.
 export type GarmentInput = Omit<GarmentInsert, 'id' | 'image_path' | 'user_id'>;
+
+// Filter für getAll. Leere Arrays, favorite false und leerer Suchtext filtern nicht.
+export type GarmentFilter = {
+  layers?: Enums<'garment_layer'>[];
+  categories?: Enums<'garment_category'>[];
+  colors?: Enums<'garment_color'>[];
+  seasons?: Enums<'garment_season'>[];
+  favorite?: boolean;
+  search?: string;
+};
 
 const GARMENT_BUCKET = 'garments';
 const SIGNED_URL_TTL_SECONDS = 3600;
@@ -32,14 +43,34 @@ export class GarmentService {
   // Die UI kennt nur diesen Service und muss den Supabase-Client nicht direkt verwenden.
   private readonly supabase = inject(SUPABASE_CLIENT);
 
-  // Lädt alle Kleidungsstücke des aktuell berechtigten Benutzers.
-  async getAll(): Promise<Garment[]> {
+  // Lädt die Kleidungsstücke des aktuell berechtigten Benutzers, optional gefiltert (SCRUM-173).
+  // Verschiedene Filter: UND. Mehrere Werte in einem Filter: ODER.
+  async getAll(filter: GarmentFilter = {}): Promise<Garment[]> {
+    let query = this.supabase.from('garments').select('*');
+
+    if (filter.layers?.length) {
+      query = query.in('layer', filter.layers);
+    }
+    if (filter.categories?.length) {
+      query = query.in('category', filter.categories);
+    }
+    if (filter.colors?.length) {
+      query = query.overlaps('colors', filter.colors);
+    }
+    if (filter.seasons?.length) {
+      query = query.overlaps('seasons', filter.seasons);
+    }
+    // Nur true filtert: ein UI-Default false soll keine Favoriten ausblenden.
+    if (filter.favorite) {
+      query = query.eq('favorite', true);
+    }
+    const pattern = namePattern(filter.search);
+    if (pattern) {
+      query = query.ilike('name', pattern);
+    }
+
     // Favoriten zuerst, innerhalb beider Gruppen die neuesten oben.
-    const response = await this.supabase
-      .from('garments')
-      .select('*')
-      .order('favorite', { ascending: false })
-      .order('created_at', { ascending: false });
+    const response = await query.order('favorite', { ascending: false }).order('created_at', { ascending: false });
 
     if (response.error) {
       throw response.error;

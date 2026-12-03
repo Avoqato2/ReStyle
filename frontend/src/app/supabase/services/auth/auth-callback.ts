@@ -11,6 +11,7 @@ export interface CallbackError {
 export interface ParsedCallback {
   flow: CallbackFlow;
   code?: string;
+  tokenHash?: string;
   error?: CallbackError;
 }
 
@@ -56,6 +57,11 @@ export function parseCallbackUrl(url: string): ParsedCallback | null {
   const code = param('code');
   if (code) {
     result.code = code;
+  }
+
+  const tokenHash = param('token_hash');
+  if (tokenHash) {
+    result.tokenHash = tokenHash;
   }
 
   return result;
