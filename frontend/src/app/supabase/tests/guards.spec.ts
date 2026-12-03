@@ -56,7 +56,7 @@ describe('guards', () => {
     it('redirects to the login without a session', () => {
       status.set('unauthenticated');
 
-      expect(url(run(authGuard).result())).toBe('/auth/login');
+      expect(url(run(authGuard).result())).toBe('/login');
     });
 
     it('redirects to the login once initialisation finds no session', () => {
@@ -65,7 +65,7 @@ describe('guards', () => {
       status.set('unauthenticated');
       TestBed.tick();
 
-      expect(url(guard.result())).toBe('/auth/login');
+      expect(url(guard.result())).toBe('/login');
     });
   });
 
@@ -76,7 +76,7 @@ describe('guards', () => {
         providers: [
           provideRouter([
             { path: 'auth/reset-password', canActivate: [recoveryGuard], children: [] },
-            { path: 'auth/login', children: [] },
+            { path: 'login', children: [] },
           ]),
           { provide: AuthService, useValue: { status: status.asReadonly() } },
         ],
@@ -100,13 +100,13 @@ describe('guards', () => {
     it('redirects to the login without the recovery state', async () => {
       status.set('authenticated');
 
-      expect(await navigate()).toBe('/auth/login');
+      expect(await navigate()).toBe('/login');
     });
 
     it('redirects to the login without a session', async () => {
       status.set('unauthenticated');
 
-      expect(await navigate({ passwordRecovery: true })).toBe('/auth/login');
+      expect(await navigate({ passwordRecovery: true })).toBe('/login');
     });
   });
 
