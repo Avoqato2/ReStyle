@@ -18,7 +18,8 @@ Basis für alles (ohne Login liefert RLS nichts). API-Contract: `specs/002-user-
 
 ## Auth-Mails (Templates, SMTP)
 - Templates: `backend/supabase/templates/confirmation.html` (Registrierung), `recovery.html` (Passwort vergessen). Lokal per `config.toml` `[auth.email.template.*]`, aktiv erst nach `supabase stop && supabase start`.
-- Link immer `{{ .ConfirmationURL }}` → `redirectTo` des AuthService (App `restyle://auth/callback`, Browser `<Adresse>/auth/callback`).
+- Registrierung: Link `{{ .ConfirmationURL }}` → `redirectTo` des AuthService (App `restyle://auth/callback`, Browser `<Adresse>/auth/callback`).
+- Passwort vergessen: Link `{{ .RedirectTo }}&token_hash={{ .TokenHash }}&type=recovery`, App löst per `verifyOtp` ein. Grund: Mail-Scanner (O365, Gmail) rufen Links vorab auf und verbrauchen den Einmal-Token von `/verify` → `otp_expired` (SCRUM-164).
 - Gehostet: Dashboard › Authentication › Email Templates, Betreff + HTML 1:1 aus den Dateien. Änderungen an beiden Stellen.
 - Einstellungen lokal = Dashboard: Confirm email an, Passwort min. 8, Mail-Mindestabstand 60 s.
 - SMTP lokal: keiner nötig, Mails in Mailpit `http://127.0.0.1:54324`.
