@@ -46,6 +46,20 @@ describe('parseCallbackUrl', () => {
     expect(parseCallbackUrl('restyle://auth/callback?flow=signup&code=abc&error=server_error')?.code).toBeUndefined();
   });
 
+  it('reads token_hash for recovery', () => {
+    expect(parseCallbackUrl('restyle://auth/callback?flow=recovery&token_hash=th&type=recovery')).toEqual({
+      flow: 'recovery',
+      tokenHash: 'th',
+    });
+  });
+
+  it('prefers the error over token_hash', () => {
+    const result = parseCallbackUrl('restyle://auth/callback?flow=recovery&token_hash=th&error_code=otp_expired');
+
+    expect(result?.error).toEqual({ name: 'otp_expired', code: 'otp_expired' });
+    expect(result?.tokenHash).toBeUndefined();
+  });
+
   it('returns only the flow when neither code nor error is present', () => {
     expect(parseCallbackUrl('restyle://auth/callback?flow=recovery')).toEqual({ flow: 'recovery' });
   });
