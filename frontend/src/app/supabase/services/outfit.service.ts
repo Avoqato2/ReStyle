@@ -4,7 +4,8 @@ import { SUPABASE_CLIENT } from '../supabase.client';
 import type { Tables, TablesInsert, TablesUpdate } from '../supabase.types';
 
 // Dieser Typ beschreibt ein Outfit, wie es aus der Datenbank gelesen wird.
-type Outfit = Tables<'outfits'>;
+// is_complete ist ein berechnetes Feld und kommt mit select('*') nicht mit.
+type Outfit = Omit<Tables<'outfits'>, 'is_complete'>;
 
 // Dieser Typ beschreibt eine Kleidungsstück-Zuordnung innerhalb eines Outfits.
 export type OutfitItem = Tables<'outfit_items'>;
