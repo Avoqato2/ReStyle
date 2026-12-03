@@ -1,12 +1,13 @@
 .card-container {
-  margin: 8px;
+  margin: 0px;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
+  justify-content: center;
   gap: 8px;
-  border-style: solid;
+  border: var(--rs-border-width) solid;
   border-radius: 12px;
-  width: 180px;
+  width: 100%px;
   height: 100px;
   padding-left: 10px;
   padding-right: 16px;
@@ -25,14 +26,19 @@
   align-items: center;
   width: 100%;
   gap: 8px;
+  font-size: var(--rs-font-size-xs);
 }
 
 .arrow-icon {
-  font-size: 18px;
+  font-size: 15px;
   flex-shrink: 0; // Verhindert, dass der Pfeil bei langem Text gequetscht wird
 }
 
 ion-text {
   font-family: var(--font-family-inter);
-  font-size: var(--font-size-14);
+  font-size: var(--rs-font-size-xs);
+}
+
+.card-title {
+  font-size: var(--rs-font-size-sm);
 }

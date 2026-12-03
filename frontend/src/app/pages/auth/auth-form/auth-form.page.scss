@@ -150,3 +150,8 @@ ion-content {
   letter-spacing: 0.15px; // PRÜFEN: kein Token
   text-align: center;
 }
+
+.captchaClass {
+  margin-top: var(--rs-space-2);
+  margin-bottom: var(--rs-space-2);
+}

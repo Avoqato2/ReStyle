@@ -1,11 +1,27 @@
 :host {
-  --carousel-item-width: 100px; // PRÜFEN: Kartenmaß, kein Token vorhanden
-  --carousel-item-height: 125px; // PRÜFEN: Kartenmaß, kein Token vorhanden
+  --carousel-item-width: 100px;
+  --carousel-item-height: 125px;
+  --page-side-padding: var(--rs-space-5);
+  display: block;
+  // Carousel bis zum Bildschirmrand
+  // Für die Zukunft: man kann auch margin-inline statt margin-left & margin-right verwenden
+  margin-inline: calc(var(--page-side-padding) * -1);
 }
 
 ion-row {
   flex-wrap: nowrap;
   gap: var(--rs-space-1); // PRÜFEN: ersetzt margin 3px
+
+  padding-inline: var(--page-side-padding);
+  scroll-padding-inline: var(--page-side-padding);
+  // Scrollbar ausblenden (Firefox & moderne Browser)
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+
+  // Scrollbar ausblenden (Chrome, Safari, Android WebView)
+  &::-webkit-scrollbar {
+    display: none;
+  }
   overflow-x: auto;
   overflow-y: hidden;
 }
@@ -18,9 +34,9 @@ ion-col {
   flex: 0 0 var(--carousel-item-width);
   inline-size: var(--carousel-item-width);
   block-size: var(--carousel-item-height);
-  padding: var(--rs-space-1); // PRÜFEN: war 5px
+  padding: var(--rs-space-1);
   color: var(--rs-color-text-primary);
-  border: var(--rs-border-width) solid var(--rs-color-border-default); // PRÜFEN: war border-style solid ohne Farbe/Breite
+  border: var(--rs-border-width) solid var(--rs-color-border-default);
   border-radius: var(--rs-radius-lg);
 
   img {
@@ -38,4 +54,8 @@ ion-col {
     line-height: var(--rs-line-height-xs); // PRÜFEN: Figma 1.1, Token 1rem ist konsistenter
     text-align: center;
   }
+}
+
+ion-grid {
+  padding: 0; // entfernt Ionics Standard-Grid-Padding
 }

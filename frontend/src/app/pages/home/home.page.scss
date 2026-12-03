@@ -1,6 +1,5 @@
 #container {
   text-align: center;
-
   position: absolute;
   left: 0;
   right: 0;
@@ -9,16 +8,14 @@
 }
 
 #container strong {
-  font-size: 20px;
-  line-height: 26px;
+  font-size: var(--rs-font-size-lg);
+  line-height: var(--rs-line-height-md);
 }
 
 #container p {
-  font-size: 16px;
-  line-height: 22px;
-
+  font-size: var(--rs-font-size-md);
+  line-height: var(--rs-line-height-md);
   color: #8c8c8c;
-
   margin: 0;
 }
 
@@ -29,5 +26,39 @@
 .card-button-grid{
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 8px;
+  gap: var(--rs-space-2);
+  margin-bottom: var(--rs-space-5);
+}
+
+app-card-buttons.card-styling {
+  color: var(--ion-color-primary)
+}
+
+app-card-buttons.card-ideas {
+  color: var(--ion-color-secondary)
+}
+
+app-card-buttons.card-mylooks {
+  color: var(--ion-color-secondary)
+}
+
+app-card-buttons.card-add {
+  color: var(--ion-color-primary)
+}
+
+ion-content.pageContent::part(background) {
+  background-image:
+    url('/assets/bg/wavy-decoration1.svg'),
+    url('/assets/bg/wavy-decoration2.svg');
+  background-repeat: no-repeat, no-repeat;
+  background-position:
+    top 70px right 0px,
+    top 400px left 0px;
+  background-size:
+    475px auto,
+    475px auto;
+}
+
+.imageCardContainer {
+  margin-bottom: var(--rs-space-5);
 }
