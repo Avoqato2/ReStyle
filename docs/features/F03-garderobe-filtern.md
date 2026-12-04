@@ -55,5 +55,25 @@ type OutfitFilter = {
 - `OutfitService.getAll` liefert `is_complete` mit. Typisieren die generierten Types das berechnete Feld nicht, eigener Typ `Outfit & { is_complete: boolean }`.
 - Tests: Unit (Mock prüft Filteraufrufe, leere Filter, Escaping), Integration (`is_complete` mit Seed- und unvollständigem Outfit, Insert ohne `season` scheitert).
 
+## Design Suchleiste (2026-12-04, SCRUM-183, `frontend/claude/feat/scrum-183-suche-garment`)
+
+Entscheidungen:
+- Eigene Komponente `app-search-bar` (`components/search-bar/`), reine UI ohne Service-Zugriff → wiederverwendbar für Garderobe und später Outfits.
+- Verworfen: ControlValueAccessor (mehr Code, Debounce müsste jede Seite selbst bauen), Komponente mit Service-Aufruf (an Garments gebunden).
+- Suche serverseitig über `GarmentService.getAll({ search })`. Outfit-Suche erst mit der Outfit-Seite.
+
+Komponente:
+- Input `placeholder` (Default „Suchen …“), Output `searchChange: string`.
+- Feuert 300 ms nach letzter Eingabe (`debounce` der `ion-searchbar`). Gilt auch beim Leeren: Ionic verzögert jedes `ionInput`.
+- Styling aus `garderobe.page.scss` wandert in die Komponente.
+
+Garderobe:
+- Signal `search` (getrimmt), `searchChange` → `loadGarments()` mit `getAll({ search })`. Nur die Antwort des letzten Aufrufs zählt.
+- „Garderobe wird geladen…“ nur beim ersten Laden, bei der Suche bleibt die Liste stehen.
+- Searchbar außerhalb des Leer-Zweigs: sichtbar, sobald die Garderobe Teile hat, auch wenn die Suche nichts findet.
+- 0 Treffer bei aktiver Suche → „Keine Teile zu „xy“ gefunden.“ statt Leerzustand „Garderobe ist noch leer“.
+
+Tests: Unit für Komponente (Eingabe und Leeren lösen `searchChange` aus) und Garderobe (Suchtext geht an `getAll`, Trefferlos-Text).
+
 ## Offen
 - Figma-Links fehlen.
