@@ -3,7 +3,10 @@
     <ion-text class="pageHeadLine">Einstellungen</ion-text>
   </div>
   <div class="settingRoutes">
-    <app-button routerLink="/change-password" class="settingsRouteButton" iconStart="key">Passwort ändern</app-button>
+    @if (hasPassword()) {
+    <app-button routerLink="/tabs/change-password" class="settingsRouteButton" iconStart="key">Passwort ändern
+    </app-button>
+    }
     <app-button class="settingsRouteButton" iconStart="mail">E-mail ändern</app-button>
     <app-button class="settingsRouteButton" iconStart="megaphone">Benachrichtigungen</app-button>
   </div>

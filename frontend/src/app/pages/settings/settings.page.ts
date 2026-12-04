@@ -26,7 +26,7 @@ import { RouterLink } from '@angular/router';
 })
 export class SettingsPage {
   private authService = inject(AuthService);
-
+  readonly hasPassword = this.authService.hasPassword;
   constructor() {
     addIcons({ key, mail, megaphone });
   }
