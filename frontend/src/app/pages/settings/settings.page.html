@@ -1,0 +1,14 @@
+<ion-content class="pageContent">
+  <div class="pageTop">
+    <ion-text class="pageHeadLine">Einstellungen</ion-text>
+  </div>
+  <div class="settingRoutes">
+    <app-button routerLink="/change-password" class="settingsRouteButton" iconStart="key">Passwort ändern</app-button>
+    <app-button class="settingsRouteButton" iconStart="mail">E-mail ändern</app-button>
+    <app-button class="settingsRouteButton" iconStart="megaphone">Benachrichtigungen</app-button>
+  </div>
+  <div class="userSettings">
+    <ion-text (click)="logOut()">Abmelden</ion-text>
+    <ion-text>Konto löschen</ion-text>
+  </div>
+</ion-content>

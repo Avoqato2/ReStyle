@@ -1,0 +1,41 @@
+<ion-content class="pageContent">
+  <div class="pageTop">
+    @if (userEmail()) {
+    <ion-text class="userEmail">{{ userEmail() }}</ion-text>
+    }
+    <a routerLink="/settings" class="settings-link">
+      <ion-text>Einstellungen</ion-text>
+    </a>
+    <ion-text class="pageHeadLine">Erzähl von dir.</ion-text>
+    <ion-text class="pageSubLine">Diese Information hilft uns, deine Bedürfnisse besser zu verstehen.</ion-text>
+  </div>
+  <ion-accordion-group>
+    <ion-accordion value="first">
+      <ion-item slot="header">
+        <ion-icon name="person"></ion-icon>
+        <ion-label>Benutzername</ion-label>
+      </ion-item>
+      <div class="ion-padding" slot="content">
+        <app-input label="" name="name"></app-input>
+      </div>
+    </ion-accordion>
+    <ion-accordion value="second">
+      <ion-item slot="header">
+        <ion-icon name="shapes"></ion-icon>
+        <ion-label>Kleidungsart</ion-label>
+      </ion-item>
+      <div class="ion-padding" slot="content">
+        <app-button type="button">Alles</app-button>
+        <app-button type="button">Feminin</app-button>
+        <app-button type="button">Maskulin</app-button>
+      </div>
+    </ion-accordion>
+    <ion-accordion value="third">
+      <ion-item slot="header">
+        <ion-icon name="diamond"></ion-icon>
+        <ion-label>Stil-Präferenzen</ion-label>
+      </ion-item>
+      <div class="ion-padding" slot="content">Third Content</div>
+    </ion-accordion>
+  </ion-accordion-group>
+</ion-content>
