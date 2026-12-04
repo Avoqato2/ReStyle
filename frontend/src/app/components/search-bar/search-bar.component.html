@@ -1,0 +1,5 @@
+<div class="searchBarContainer">
+  <ion-searchbar class="searchBar" [placeholder]="placeholder()" [debounce]="300" showClearButton="focus"
+    (ionInput)="handleInput($event.detail.value)">
+  </ion-searchbar>
+</div>
