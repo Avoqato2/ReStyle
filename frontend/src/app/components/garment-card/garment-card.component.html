@@ -1,4 +1,4 @@
-<div class="garmentCardContainer" [routerLink]="['/edit-garment', garmentId()]">
+<div class="garmentCardContainer" [routerLink]="['/tabs/edit-garment', garmentId()]">
   @if (garmentImageUrl(); as url) {
     <img [src]="url" [alt]="garmentName() || 'Garment Image'" />
   }
