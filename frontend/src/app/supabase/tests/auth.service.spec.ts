@@ -572,7 +572,7 @@ describe('AuthService', () => {
       expect(service.status()).toBe('unauthenticated');
       expect(service.user()).toBeNull();
       expect(service.signOutReason()).toBe('user');
-      expect(navigate).toHaveBeenCalledWith('/auth/login');
+      expect(navigate).toHaveBeenCalledWith('/login');
     });
 
     it('runs registered cleanup hooks after the logout, in order', async () => {
@@ -606,7 +606,7 @@ describe('AuthService', () => {
       await service.signOut();
 
       expect(second).toHaveBeenCalled();
-      expect(navigate).toHaveBeenCalledWith('/auth/login');
+      expect(navigate).toHaveBeenCalledWith('/login');
       error.mockRestore();
     });
 
@@ -617,7 +617,7 @@ describe('AuthService', () => {
       await service.signOut();
 
       expect(service.status()).toBe('unauthenticated');
-      expect(navigate).toHaveBeenCalledWith('/auth/login');
+      expect(navigate).toHaveBeenCalledWith('/login');
     });
 
     it('reuses the running promise for repeated calls', async () => {
@@ -640,7 +640,7 @@ describe('AuthService', () => {
 
       expect(service.status()).toBe('unauthenticated');
       expect(service.signOutReason()).toBe('expired');
-      expect(navigate).toHaveBeenCalledWith('/auth/login');
+      expect(navigate).toHaveBeenCalledWith('/login');
     });
 
     it('treats an invalid stored session during start-up as expired', () => {

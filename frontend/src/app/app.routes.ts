@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { TabsPage } from './pages/tabs/tabs.page';
+import { authGuard, guestGuard, recoveryGuard } from './supabase/services/auth/guards';
 //import { guestGuard } from './supabase/services/auth/guards';
 
 export const routes: Routes = [
@@ -11,6 +12,7 @@ export const routes: Routes = [
   {
     path: 'tabs',
     component: TabsPage,
+    canActivate: [authGuard],
     children: [
       {
         path: 'home',
@@ -42,24 +44,29 @@ export const routes: Routes = [
   },
   {
     path: 'login',
+    canActivate: [guestGuard],
     data: { mode: 'login' },
     loadComponent: () => import('./pages/auth/auth-form/auth-form.page').then((m) => m.AuthPage),
   },
   {
     path: 'register',
+    canActivate: [guestGuard],
     data: { mode: 'register' },
     loadComponent: () => import('./pages/auth/auth-form/auth-form.page').then((m) => m.AuthPage),
   },
   {
     path: 'display-name',
+    canActivate: [authGuard],
     loadComponent: () => import('./pages/display-name/display-name.page').then((m) => m.DisplayNamePage),
   },
   {
     path: 'forgot-password',
+    canActivate: [guestGuard],
     loadComponent: () => import('./pages/auth/forgot-password/forgot-password.page').then((m) => m.ForgotPasswordPage),
   },
   {
     path: 'reset-password',
+    canActivate: [recoveryGuard],
     loadComponent: () => import('./pages/auth/reset-password/reset-password.page').then((m) => m.ResetPasswordPage),
   },
   {
@@ -74,10 +81,12 @@ export const routes: Routes = [
   },
   {
     path: 'add-garment',
+    canActivate: [authGuard],
     loadComponent: () => import('./pages/add-garment/add-garment.page').then((m) => m.AddGarmentPage),
   },
   {
     path: 'edit-garment/:id',
+    canActivate: [authGuard],
     loadComponent: () => import('./pages/add-garment/add-garment.page').then((m) => m.AddGarmentPage),
   },
 ];
