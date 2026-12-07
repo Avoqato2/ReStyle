@@ -1,0 +1,25 @@
+<ion-modal
+  class="filter-sheet"
+  [trigger]="trigger()"
+  [initialBreakpoint]="0.5"
+  [breakpoints]="[0, 0.5, 1]"
+  [handle]="true"
+  [expandToScroll]="false"
+  [keepContentsMounted]="true">
+  <ng-template>
+    <ion-content class="filter-sheet__content">
+      <ion-text class="filter-sheet__title">Filter</ion-text>
+
+      @for (section of sections; track section.title) {
+        <section class="filter-sheet__section">
+          <ion-text class="filter-sheet__section-title">{{ section.title }}</ion-text>
+          <div class="filter-sheet__chips">
+            @for (option of section.options; track option.value) {
+              <app-chip>{{ option.label }}</app-chip>
+            }
+          </div>
+        </section>
+      }
+    </ion-content>
+  </ng-template>
+</ion-modal>
