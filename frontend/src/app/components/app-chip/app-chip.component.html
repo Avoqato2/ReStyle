@@ -1,0 +1,12 @@
+<!-- outline bleibt immer an, damit der Rahmen beim Umschalten die Größe nicht verändert -->
+<ion-chip
+  class="app-chip__control"
+  [class.app-chip__control--selected]="selected()"
+  [color]="variant()"
+  [disabled]="disabled()"
+  [outline]="true"
+  [attr.aria-pressed]="selected()"
+  role="button"
+  (click)="toggle()">
+  <ng-content />
+</ion-chip>

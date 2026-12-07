@@ -1,0 +1,21 @@
+:host {
+  display: inline-block;
+}
+
+// Ionic setzt bei color Hintergrund/Text/Rahmen direkt am Host (getönt) – hier überschreiben.
+ion-chip {
+  margin: 0;
+  padding-inline: var(--rs-space-3);
+  border-radius: var(--rs-radius-md);
+  border-color: var(--ion-color-base);
+  background: transparent;
+  color: var(--ion-color-base);
+  font-family: var(--rs-font-body);
+  font-size: var(--rs-font-size-sm);
+  font-weight: var(--rs-font-weight-medium);
+
+  &.app-chip__control--selected {
+    background: var(--ion-color-base);
+    color: var(--ion-color-contrast); // = App-Hintergrund (variables.scss)
+  }
+}
