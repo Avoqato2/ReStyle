@@ -54,6 +54,7 @@
             <app-garment-card class="garmentCard" [garmentId]="garment.id" [garmentImageUrl]="garment.imageUrl"
               [garmentName]="garment.name ?? categoryLabels[garment.category]"
               [garmentLayer]="layerLabels[garment.layer]" [garmentCategory]="categoryLabels[garment.category]"
+              [garmentLayerValue]="garment.layer" [garmentFavorite]="garment.favorite" (favoriteClick)="toggleFavorite(garment)"
               (deleteClick)="deleteGarment(garment.id)">
             </app-garment-card>
             } @empty {

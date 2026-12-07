@@ -1,7 +1,25 @@
 <div class="garmentCardContainer" [routerLink]="['/edit-garment', garmentId()]">
-  @if (garmentImageUrl(); as url) {
-    <img [src]="url" [alt]="garmentName() || 'Garment Image'" />
-  }
+  <div class="garmentImage">
+    @if (showPlaceholder()) {
+      <div class="placeholder">
+        @if (placeholderSrc(); as src) {
+          <img [src]="src" alt="" />
+        }
+      </div>
+    } @else {
+      <img
+        class="garmentPhoto"
+        [src]="garmentImageUrl()"
+        [alt]="garmentName() || 'Garment Image'"
+        (error)="imageFailed.set(true)" />
+    }
+    <ion-icon
+      class="favoriteIcon"
+      [name]="garmentFavorite() ? 'heart' : 'heart-outline'"
+      [attr.aria-label]="garmentFavorite() ? 'Aus Favoriten entfernen' : 'Als Favorit markieren'"
+      role="button"
+      (click)="onFavoriteClick($event)"></ion-icon>
+  </div>
   <div class="garmentLabels">
     <ion-text class="garmentName">{{ garmentName() }}</ion-text>
     <ion-text class="garmentDetails">{{ garmentLayer() }} · {{ garmentCategory() }}</ion-text>

@@ -129,4 +129,20 @@ export class GarderobePage {
       console.error('Fehler beim Löschen:', error);
     }
   }
+
+  // Optimistisch umschalten, Position in der Liste bleibt bis zum nächsten Laden
+  async toggleFavorite(garment: GarmentWithUrl) {
+    const previous = garment.favorite;
+    this.setFavoriteLocally(garment.id, !previous);
+    try {
+      await this.garmentService.setFavorite(garment.id, !previous);
+    } catch (error) {
+      this.setFavoriteLocally(garment.id, previous);
+      console.error('Fehler beim Speichern des Favoriten:', error);
+    }
+  }
+
+  private setFavoriteLocally(garmentId: string, favorite: boolean) {
+    this.garments.update((list) => list.map((g) => (g.id === garmentId ? { ...g, favorite } : g)));
+  }
 }
