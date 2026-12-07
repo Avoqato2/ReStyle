@@ -11,10 +11,6 @@ ion-toolbar {
   border-bottom: 5px solid var(--rs-color-border-default);
 }
 
-ion-menu-button {
-  font-size: var(--app-header-menu-icon-size);
-}
-
 .header-logo {
   position: absolute;
   inset: 0;
@@ -27,4 +23,9 @@ ion-menu-button {
 .profile-icon {
   inline-size: var(--app-header-profile-icon-size);
   block-size: var(--app-header-profile-icon-size);
+}
+
+ion-back-button {
+  --color: var(--ion-color-primary);
+  font-size: var(--rs-icon-size);
 }
