@@ -29,8 +29,24 @@ describe('FilterSheetComponent', () => {
   });
 
   it('renders a chip for every option', () => {
-    const optionCount = fixture.componentInstance.sections.reduce((sum, s) => sum + s.options.length, 0);
+    const optionCount = fixture.componentInstance.sections().reduce((sum, s) => sum + s.options.length, 0);
 
     expect(fixture.nativeElement.querySelectorAll('app-chip')).toHaveLength(optionCount);
+  });
+
+  const sectionTitles = (): string[] =>
+    Array.from(fixture.nativeElement.querySelectorAll('.filter-sheet__section-title') as NodeListOf<HTMLElement>).map(
+      (el) => el.textContent?.trim() ?? '',
+    );
+
+  it('shows garment sections by default', () => {
+    expect(sectionTitles()).toEqual(['Layer', 'Saison', 'Farbe', 'Sonstiges']);
+  });
+
+  it('shows outfit sections for type outfit', () => {
+    fixture.componentRef.setInput('type', 'outfit');
+    fixture.detectChanges();
+
+    expect(sectionTitles()).toEqual(['Saison', 'Status', 'Sonstiges']);
   });
 });

@@ -10,7 +10,7 @@
     <ion-content class="filter-sheet__content">
       <ion-text class="filter-sheet__title">Filter</ion-text>
 
-      @for (section of sections; track section.title) {
+      @for (section of sections(); track section.title) {
         <section class="filter-sheet__section">
           <ion-text class="filter-sheet__section-title">{{ section.title }}</ion-text>
           <div class="filter-sheet__chips">
