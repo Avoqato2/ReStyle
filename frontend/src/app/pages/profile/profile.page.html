@@ -1,5 +1,17 @@
 <ion-content class="pageContent">
   <div class="pageTop">
+    <button type="button" class="avatar-button" (click)="avatarInput.click()" [disabled]="avatarUploading()"
+      aria-label="Profilbild ändern">
+      @if (avatarUrl()) {
+      <img class="avatar" [src]="avatarUrl()" alt="Profilbild" />
+      } @else {
+      <ion-icon class="avatar avatar-placeholder" name="person-circle"></ion-icon>
+      }
+      <ion-icon name="pencil"></ion-icon>
+    </button>
+    <input #avatarInput type="file" accept="image/jpeg,image/png,image/webp" hidden
+      (change)="onAvatarSelected($event)" />
+
     @if (userEmail()) {
     <ion-text class="userEmail">{{ userEmail() }}</ion-text>
     }
@@ -16,7 +28,13 @@
         <ion-label>Benutzername</ion-label>
       </ion-item>
       <div class="ion-padding" slot="content">
-        <app-input label="" name="name"></app-input>
+        <app-input label="" name="displayName" [ngModel]="displayName()" (ngModelChange)="onDisplayNameChange($event)">
+        </app-input>
+        @if(toastVisible()) {
+        <p class="auth-error" role="alert">
+          {{ toastMessage() }}
+        </p>
+        }
       </div>
     </ion-accordion>
     <ion-accordion value="second">

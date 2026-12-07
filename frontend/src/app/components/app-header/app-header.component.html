@@ -2,9 +2,9 @@
   <ion-toolbar>
     <ion-buttons slot="start">
       @if (variant() === 'main') {
-        
+
       } @else {
-        <ion-back-button [defaultHref]="backHref()" text=""></ion-back-button>
+      <ion-back-button [defaultHref]="backHref()" text=""></ion-back-button>
       }
     </ion-buttons>
 
@@ -13,11 +13,15 @@
     </div>
 
     @if (variant() === 'main') {
-      <ion-buttons slot="end">
-        <ion-button routerLink="/tabs/profile">
-          <ion-icon class="profile-icon" src="/assets/icon/PLATZHALTER_Profile.svg" aria-label="Profil"></ion-icon>
-        </ion-button>
-      </ion-buttons>
+    <ion-buttons slot="end">
+      <ion-button routerLink="/tabs/profile">
+        @if(avatarUrl()) {
+        <img class="profile-avatar" [src]="avatarUrl()" alt="" />
+        } @else {
+        <ion-icon class="avatar avatar-placeholder" name="person-circle"></ion-icon>
+        }
+      </ion-button>
+    </ion-buttons>
     }
   </ion-toolbar>
 </ion-header>
