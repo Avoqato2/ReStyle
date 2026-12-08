@@ -6,6 +6,36 @@
   cursor: pointer;
 }
 
+.pageTop {
+  align-items: center;
+}
+
+
+ion-modal.avatar-dialog {
+  --width: min(90vw, 340px);
+  --height: auto;
+  --border-radius: 16px;
+  --box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+}
+
+ion-modal.avatar-dialog .avatar-edit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--rs-space-6);
+  padding: var(--rs-space-12);
+}
+
+.avatar-edit-title {
+  font-family: var(--rs-font-heading);
+  font-size: var(--rs-font-size-xl);
+  font-weight: var(--rs-font-weight-bold);
+}
+
+.avatarButtons {
+  height: 36px;
+}
+
 .avatar {
   width: 96px;
   height: 96px;
@@ -14,6 +44,18 @@
   display: block;
 }
 
-.avatar-placeholder {
-  color: var(--ion-color-medium);
+.pageSubLine {
+  text-align: center;
+}
+
+.accordion-header {
+  font-family: var(--rs-font-heading);
+  font-weight: var(--rs-font-weight-bold);
+  font-size: var(--rs-font-size-lg);
+}
+
+.accordion-header ion-icon {
+  color: var(--ion-text-color);
+  margin-inline-end: var(--rs-space-3);
+  font-size: var(--rs-icon-size);
 }

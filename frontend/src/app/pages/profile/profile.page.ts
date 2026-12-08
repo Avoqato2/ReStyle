@@ -26,6 +26,7 @@ import { ProfileService } from '../../supabase/services/profile.service';
 @Component({
   selector: 'app-profile',
   templateUrl: './profile.page.html',
+  styleUrl: './profile.page.scss',
   imports: [
     ImageCropperComponent,
     IonButton,

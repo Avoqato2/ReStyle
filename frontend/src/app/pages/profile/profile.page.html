@@ -1,62 +1,58 @@
 <ion-content class="pageContent">
   <div class="pageTop">
-    <ion-button fill="clear" type="button" class="avatar-button" aria-label="Profilbild ändern" (click)="editOpen.set(true)">
-  @if (avatarUrl()) {
-  <img class="avatar" [src]="avatarUrl()" alt="Profilbild" />
-  } @else {
-  <ion-icon class="avatar avatar-placeholder" name="person-circle"></ion-icon>
-  }
-  <ion-icon name="pencil"></ion-icon>
-</ion-button>
-
-<ion-modal class="avatar-dialog" [isOpen]="editOpen()" (didDismiss)="closeEdit()">
-  <ng-template>
-    <div class="avatar-edit">
-      @if (cropSource(); as source) {
-      <!-- Schritt 2: zuschneiden -->
-      <ion-text class="avatar-edit-title">Foto zuschneiden</ion-text>
-      <image-cropper
-        class="avatar-cropper"
-        [imageFile]="source"
-        [maintainAspectRatio]="true"
-        [aspectRatio]="1"
-        [roundCropper]="true"
-        [resizeToWidth]="512"
-        format="webp"
-        output="blob"
-        (imageCropped)="onImageCropped($event)"
-      ></image-cropper>
-      <app-button class="avatarButtons" (click)="confirmCrop()" [disabled]="avatarUploading()">
-        {{ avatarUploading() ? 'Wird hochgeladen...' : 'ÜBERNEHMEN' }}
-      </app-button>
-      <app-button variant="secondary" class="avatarButtons" (click)="cancelCrop()" [disabled]="avatarUploading()">
-        ABBRECHEN
-      </app-button>
-      } @else {
-      <!-- Schritt 1: Quelle wählen -->
-      <ion-text class="avatar-edit-title">Foto bearbeiten</ion-text>
+    <ion-button fill="clear" type="button" class="avatar-button" aria-label="Profilbild ändern"
+      (click)="editOpen.set(true)">
       @if (avatarUrl()) {
-      <img class="avatar avatar-large" [src]="avatarUrl()" alt="Profilbild" />
+      <img class="avatar" [src]="avatarUrl()" alt="Profilbild" />
       } @else {
-      <ion-icon class="avatar avatar-large avatar-placeholder" name="person-circle"></ion-icon>
+      <ion-icon class="avatar" name="person-circle"></ion-icon>
       }
-      <app-button iconStart="folder" class="avatarButtons" (click)="avatarInput.click()" [disabled]="avatarUploading()">
-        FOTO HOCHLADEN
-      </app-button>
-      <app-button iconStart="camera" class="avatarButtons" (click)="takeAvatar()" [disabled]="avatarUploading()">
-        FOTO AUFNEHMEN
-      </app-button>
-      @if (avatarUrl()) {
-      <app-button iconStart="trash" variant="secondary" class="avatarButtons" (click)="deleteAvatar()" [disabled]="avatarUploading()">
-        FOTO ENTFERNEN
-      </app-button>
-      }
-      }
-    </div>
-  </ng-template>
-</ion-modal>
+      <ion-icon name="pencil"></ion-icon>
+    </ion-button>
 
-<input #avatarInput type="file" accept="image/jpeg,image/png,image/webp" hidden (change)="onAvatarSelected($event)" />
+    <ion-modal class="avatar-dialog" [isOpen]="editOpen()" (didDismiss)="closeEdit()">
+      <ng-template>
+        <div class="avatar-edit">
+          @if (cropSource(); as source) {
+          <!-- Schritt 2: zuschneiden -->
+          <ion-text class="avatar-edit-title">Foto zuschneiden</ion-text>
+          <image-cropper class="avatar-cropper" [imageFile]="source" [maintainAspectRatio]="true" [aspectRatio]="1"
+            [roundCropper]="true" [resizeToWidth]="512" format="webp" output="blob"
+            (imageCropped)="onImageCropped($event)"></image-cropper>
+          <app-button class="avatarButtons" (click)="confirmCrop()" [disabled]="avatarUploading()">
+            {{ avatarUploading() ? 'Wird hochgeladen...' : 'ÜBERNEHMEN' }}
+          </app-button>
+          <app-button variant="secondary" class="avatarButtons" (click)="cancelCrop()" [disabled]="avatarUploading()">
+            ABBRECHEN
+          </app-button>
+          } @else {
+          <!-- Schritt 1: Quelle wählen -->
+          <ion-text class="avatar-edit-title">Foto bearbeiten</ion-text>
+          @if (avatarUrl()) {
+          <img class="avatar avatar-large" [src]="avatarUrl()" alt="Profilbild" />
+          } @else {
+          <ion-icon class="avatar avatar-large avatar-placeholder" name="person-circle"></ion-icon>
+          }
+          <app-button iconStart="folder" class="avatarButtons" (click)="avatarInput.click()"
+            [disabled]="avatarUploading()">
+            FOTO HOCHLADEN
+          </app-button>
+          <app-button iconStart="camera" class="avatarButtons" (click)="takeAvatar()" [disabled]="avatarUploading()">
+            FOTO AUFNEHMEN
+          </app-button>
+          @if (avatarUrl()) {
+          <app-button iconStart="trash" variant="secondary" class="avatarButtons" (click)="deleteAvatar()"
+            [disabled]="avatarUploading()">
+            FOTO ENTFERNEN
+          </app-button>
+          }
+          }
+        </div>
+      </ng-template>
+    </ion-modal>
+
+    <input #avatarInput type="file" accept="image/jpeg,image/png,image/webp" hidden
+      (change)="onAvatarSelected($event)" />
 
     @if (userEmail()) {
     <ion-text class="userEmail">{{ userEmail() }}</ion-text>
@@ -69,11 +65,11 @@
   </div>
   <ion-accordion-group>
     <ion-accordion value="first">
-      <ion-item slot="header">
+      <ion-item slot="header" class="accordion-header">
         <ion-icon name="person"></ion-icon>
         <ion-label>Benutzername</ion-label>
       </ion-item>
-      <div class="ion-padding" slot="content">
+      <div class="accordion-content" slot="content">
         <app-input label="" name="displayName" [ngModel]="displayName()" (ngModelChange)="onDisplayNameChange($event)">
         </app-input>
         @if(toastVisible()) {
@@ -84,22 +80,22 @@
       </div>
     </ion-accordion>
     <ion-accordion value="second">
-      <ion-item slot="header">
+      <ion-item slot="header" class="accordion-header">
         <ion-icon name="shapes"></ion-icon>
         <ion-label>Kleidungsart</ion-label>
       </ion-item>
-      <div class="ion-padding" slot="content">
+      <div class="accordion-content" slot="content">
         <app-button type="button">Alles</app-button>
         <app-button type="button">Feminin</app-button>
         <app-button type="button">Maskulin</app-button>
       </div>
     </ion-accordion>
     <ion-accordion value="third">
-      <ion-item slot="header">
+      <ion-item slot="header" class="accordion-header">
         <ion-icon name="diamond"></ion-icon>
         <ion-label>Stil-Präferenzen</ion-label>
       </ion-item>
-      <div class="ion-padding" slot="content">Third Content</div>
+      <div class="accordion-content" slot="content">Third Content</div>
     </ion-accordion>
   </ion-accordion-group>
 </ion-content>
