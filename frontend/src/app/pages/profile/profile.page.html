@@ -1,16 +1,62 @@
 <ion-content class="pageContent">
   <div class="pageTop">
-    <button type="button" class="avatar-button" (click)="avatarInput.click()" [disabled]="avatarUploading()"
-      aria-label="Profilbild ändern">
-      @if (avatarUrl()) {
-      <img class="avatar" [src]="avatarUrl()" alt="Profilbild" />
+    <ion-button fill="clear" type="button" class="avatar-button" aria-label="Profilbild ändern" (click)="editOpen.set(true)">
+  @if (avatarUrl()) {
+  <img class="avatar" [src]="avatarUrl()" alt="Profilbild" />
+  } @else {
+  <ion-icon class="avatar avatar-placeholder" name="person-circle"></ion-icon>
+  }
+  <ion-icon name="pencil"></ion-icon>
+</ion-button>
+
+<ion-modal class="avatar-dialog" [isOpen]="editOpen()" (didDismiss)="closeEdit()">
+  <ng-template>
+    <div class="avatar-edit">
+      @if (cropSource(); as source) {
+      <!-- Schritt 2: zuschneiden -->
+      <ion-text class="avatar-edit-title">Foto zuschneiden</ion-text>
+      <image-cropper
+        class="avatar-cropper"
+        [imageFile]="source"
+        [maintainAspectRatio]="true"
+        [aspectRatio]="1"
+        [roundCropper]="true"
+        [resizeToWidth]="512"
+        format="webp"
+        output="blob"
+        (imageCropped)="onImageCropped($event)"
+      ></image-cropper>
+      <app-button class="avatarButtons" (click)="confirmCrop()" [disabled]="avatarUploading()">
+        {{ avatarUploading() ? 'Wird hochgeladen...' : 'ÜBERNEHMEN' }}
+      </app-button>
+      <app-button variant="secondary" class="avatarButtons" (click)="cancelCrop()" [disabled]="avatarUploading()">
+        ABBRECHEN
+      </app-button>
       } @else {
-      <ion-icon class="avatar avatar-placeholder" name="person-circle"></ion-icon>
+      <!-- Schritt 1: Quelle wählen -->
+      <ion-text class="avatar-edit-title">Foto bearbeiten</ion-text>
+      @if (avatarUrl()) {
+      <img class="avatar avatar-large" [src]="avatarUrl()" alt="Profilbild" />
+      } @else {
+      <ion-icon class="avatar avatar-large avatar-placeholder" name="person-circle"></ion-icon>
       }
-      <ion-icon name="pencil"></ion-icon>
-    </button>
-    <input #avatarInput type="file" accept="image/jpeg,image/png,image/webp" hidden
-      (change)="onAvatarSelected($event)" />
+      <app-button iconStart="folder" class="avatarButtons" (click)="avatarInput.click()" [disabled]="avatarUploading()">
+        FOTO HOCHLADEN
+      </app-button>
+      <app-button iconStart="camera" class="avatarButtons" (click)="takeAvatar()" [disabled]="avatarUploading()">
+        FOTO AUFNEHMEN
+      </app-button>
+      @if (avatarUrl()) {
+      <app-button iconStart="trash" variant="secondary" class="avatarButtons" (click)="deleteAvatar()" [disabled]="avatarUploading()">
+        FOTO ENTFERNEN
+      </app-button>
+      }
+      }
+    </div>
+  </ng-template>
+</ion-modal>
+
+<input #avatarInput type="file" accept="image/jpeg,image/png,image/webp" hidden (change)="onAvatarSelected($event)" />
 
     @if (userEmail()) {
     <ion-text class="userEmail">{{ userEmail() }}</ion-text>
