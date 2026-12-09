@@ -1,6 +1,6 @@
 :host {
   --app-header-menu-icon-size: 60px; // PRÜFEN: --rs-icon-size ist 24px, 60px wirkt groß
-  --app-header-profile-icon-size: 36px; // PRÜFEN: kein Token vorhanden
+  --app-header-profile-icon-size: 40px; // PRÜFEN: kein Token vorhanden
 }
 
 ion-toolbar {
@@ -20,12 +20,10 @@ ion-toolbar {
   pointer-events: none;
 }
 
-.profile-icon {
+.profile-avatar {
   inline-size: var(--app-header-profile-icon-size);
   block-size: var(--app-header-profile-icon-size);
-}
-
-ion-back-button {
-  --color: var(--ion-color-primary);
-  font-size: var(--rs-icon-size);
+  border-radius: 50%;
+  object-fit: cover;
+  color: var(--ion-color-secondary);
 }

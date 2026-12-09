@@ -20,7 +20,6 @@ import {
 
 import { GarmentService, type Garment } from '../../supabase/services/garment.service';
 import { CATEGORY_LABELS, GARMENT_LAYERS, GarmentLayer, LAYER_LABELS } from '../add-garment/garment.constants';
-import { AppHeaderComponent } from '../../components/app-header/app-header.component';
 import { GarmentCardComponent } from '../../components/garment-card/garment-card.component';
 import { optionsOutline, addCircle, addCircleOutline } from 'ionicons/icons';
 
@@ -46,7 +45,6 @@ export type GarmentWithUrl = Garment & {
     CommonModule,
     FormsModule,
     RouterLink,
-    AppHeaderComponent,
     GarmentCardComponent,
     IonTitle,
     IonSearchbar,
