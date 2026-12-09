@@ -110,7 +110,7 @@ describe('AuthService', () => {
 
       expect(service.status()).toBe('authenticated');
       expect(service.isAuthenticated()).toBe(true);
-      expect(service.user()).toEqual({ id: 'user-1', email: 'anna@example.com' });
+      expect(service.user()).toEqual({ id: 'user-1', email: 'anna@example.com', providers: [] });
     });
 
     it('becomes unauthenticated without a stored session', async () => {
@@ -145,10 +145,40 @@ describe('AuthService', () => {
 
       mock.emit('SIGNED_IN', fakeSession('user-2', 'ben@example.com'));
       expect(service.status()).toBe('authenticated');
-      expect(service.user()).toEqual({ id: 'user-2', email: 'ben@example.com' });
+      expect(service.user()).toEqual({ id: 'user-2', email: 'ben@example.com', providers: [] });
 
       mock.emit('TOKEN_REFRESHED', fakeSession('user-2', 'ben@example.com'));
       expect(service.status()).toBe('authenticated');
+    });
+  });
+
+  describe('providers', () => {
+    function sessionWithProviders(providers: string[]): Session {
+      const session = fakeSession();
+      return { ...session, user: { ...session.user, app_metadata: { providers } } } as Session;
+    }
+
+    it.each([
+      [['email'], true, false],
+      [['google'], false, true],
+      [['email', 'google'], true, true],
+      [[], false, false],
+    ])('providers %j → hasPassword %s, isGoogleUser %s', async (providers, hasPassword, isGoogleUser) => {
+      mock.auth.getSession.mockResolvedValue({ data: { session: sessionWithProviders(providers) }, error: null });
+      const service = createService();
+      await flush();
+
+      expect(service.user()?.providers).toEqual(providers);
+      expect(service.hasPassword()).toBe(hasPassword);
+      expect(service.isGoogleUser()).toBe(isGoogleUser);
+    });
+
+    it('reports no password and no Google without a user', async () => {
+      const service = createService();
+      await flush();
+
+      expect(service.hasPassword()).toBe(false);
+      expect(service.isGoogleUser()).toBe(false);
     });
   });
 
