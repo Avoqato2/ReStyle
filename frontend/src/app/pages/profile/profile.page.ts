@@ -16,7 +16,7 @@ import {
 } from '@ionic/angular';
 import { RouterLink } from '@angular/router';
 import { addIcons } from 'ionicons';
-import { person, shapes, diamond, pencil, personCircle, folder, trash, camera } from 'ionicons/icons';
+import { person, shapes, diamond, pencil, personCircle, folder, trash, camera, settings } from 'ionicons/icons';
 
 import { AppInputComponent } from '../../components/app-input/app-input.component';
 import { AppButtonComponent } from '../../components/app-button/app-button.component';
@@ -68,7 +68,7 @@ export class ProfilePage implements OnInit {
   readonly editOpen = signal(false);
 
   constructor() {
-    addIcons({ person, shapes, diamond, pencil, personCircle, folder, trash, camera });
+    addIcons({ settings, person, shapes, diamond, pencil, personCircle, folder, trash, camera });
   }
 
   async ngOnInit(): Promise<void> {

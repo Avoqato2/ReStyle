@@ -43,10 +43,6 @@ export const routes: Routes = [
         loadComponent: () => import('./pages/change-password/change-password.page').then((m) => m.ChangePasswordPage),
       },
       {
-        path: 'change-email',
-        loadComponent: () => import('./pages/change-email/change-email.page').then((m) => m.ChangeEmailPage),
-      },
-      {
         path: 'edit-garment/:id',
         canActivate: [authGuard],
         loadComponent: () => import('./pages/add-garment/add-garment.page').then((m) => m.AddGarmentPage),
@@ -121,9 +117,5 @@ export const routes: Routes = [
   {
     path: 'change-password',
     loadComponent: () => import('./pages/change-password/change-password.page').then((m) => m.ChangePasswordPage),
-  },
-  {
-    path: 'change-email',
-    loadComponent: () => import('./pages/change-email/change-email.page').then((m) => m.ChangeEmailPage),
   },
 ];

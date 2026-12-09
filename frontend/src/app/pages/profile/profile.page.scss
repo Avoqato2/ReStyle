@@ -1,9 +1,39 @@
+ion-content.pageContent {
+  --background: linear-gradient(
+    to top,
+    var(--rs-color-bg-subtle, #c6dce8) 0%,
+    var(--ion-background-color, #f3e9dc) 33%
+  );
+}
+
+:host ::ng-deep .accordion-header .ion-accordion-toggle-icon {
+  color: var(--ion-text-color);
+}
+
 .avatar-button {
   padding: 0;
   border: none;
   background: none;
   border-radius: 50%;
-  cursor: pointer;
+  height: auto;
+}
+
+.avatar-wrapper {
+  position: relative;
+  display: inline-block;
+}
+
+.avatar-edit-icon {
+  position: absolute;
+  right: -10px;
+  bottom: 0px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ion-text-color);
+  ion-icon {
+    font-size: var(--rs-icon-size);
+  }
 }
 
 .pageTop {
@@ -42,20 +72,56 @@ ion-modal.avatar-dialog .avatar-edit {
   border-radius: 50%;
   object-fit: cover;
   display: block;
+  color: var(--ion-color-secondary);
+}
+
+.pageHeadLine {
+  font-size: var(--rs-font-size-xl);
+  margin-bottom: var(--rs-space-3);
 }
 
 .pageSubLine {
   text-align: center;
+  margin-bottom: var(--rs-space-4);
+}
+
+ion-accordion-group,
+ion-accordion {
+  --ion-item-background: transparent; // Standard-Hintergrund aller ion-items darin
+  background: transparent;
 }
 
 .accordion-header {
+  --min-height: 67px;
   font-family: var(--rs-font-heading);
   font-weight: var(--rs-font-weight-bold);
   font-size: var(--rs-font-size-lg);
+  --background: transparent;
 }
 
 .accordion-header ion-icon {
   color: var(--ion-text-color);
   margin-inline-end: var(--rs-space-3);
   font-size: var(--rs-icon-size);
+}
+
+.accordion-content {
+  margin-inline: var(--rs-space-6);
+}
+
+.userEmail {
+  font-family: var(--ion-font-family);
+  font-weight: var(--rs-font-weight-semibold);
+  font-size: var(--ts-font-size-lg);
+}
+
+.settings-link {
+  font-size: var(--rs-font-size-md);
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  ion-icon {
+    font-size: 20px;
+  }
+  margin-bottom: var(--rs-space-8);
 }

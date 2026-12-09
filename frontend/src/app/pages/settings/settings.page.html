@@ -4,14 +4,42 @@
   </div>
   <div class="settingRoutes">
     @if (hasPassword()) {
-    <app-button routerLink="/tabs/change-password" class="settingsRouteButton" iconStart="key">Passwort ändern
-    </app-button>
-    <app-button routerLink="/tabs/change-email" class="settingsRouteButton" iconStart="mail">E-mail ändern</app-button>
+      <app-button
+        routerLink="/tabs/change-password"
+        class="settingsRouteButton"
+        fill="outline"
+        iconStart="key"
+        align="start"
+        expand="block"
+        iconEnd="chevron-forward"
+        >Passwort ändern</app-button
+      >
     }
-    <app-button class="settingsRouteButton" iconStart="megaphone">Benachrichtigungen</app-button>
+    <app-button class="settingsRouteButton" fill="outline" iconStart="megaphone" expand="block" align="start">
+      Benachrichtigungen
+    </app-button>
   </div>
   <div class="userSettings">
     <ion-text (click)="logOut()">Abmelden</ion-text>
-    <ion-text>Konto löschen</ion-text>
+    <ion-text (click)="deleteOpen.set(true)">Konto löschen</ion-text>
   </div>
+  <ion-modal class="confirm-dialog" [isOpen]="deleteOpen()" (didDismiss)="deleteOpen.set(false)">
+    <ng-template>
+      <div class="confirm-dialog__content">
+        <ion-text>Bist du sicher, dass du dein Konto löschen möchtest?</ion-text>
+
+        <div class="deleteAccountButtons">
+          <app-button expand="block" (click)="deleteUser()" [disabled]="deleting()">
+            {{ deleting() ? 'WIRD GELÖSCHT...' : 'JA, LÖSCHEN' }}
+          </app-button>
+          <app-button expand="block" variant="secondary" (click)="deleteOpen.set(false)" [disabled]="deleting()">
+            NEIN
+          </app-button>
+          @if (deleteError()) {
+            <p class="auth-error" role="alert">{{ deleteError() }}</p>
+          }
+        </div>
+      </div>
+    </ng-template>
+  </ion-modal>
 </ion-content>

@@ -5,13 +5,15 @@
   [expand]="expand()"
   [disabled]="disabled()"
   [type]="type()"
-  fill="solid"
+  [fill]="fill()"
   shape="round">
   @if (iconStart()) {
     <ion-icon [name]="iconStart()" slot="start" />
   }
 
-  <ng-content />
+  <span class="app-button__label" [class.app-button__label--start]="align() === 'start'">
+    <ng-content />
+  </span>
 
   @if (iconEnd()) {
     <ion-icon [name]="iconEnd()" slot="end" />

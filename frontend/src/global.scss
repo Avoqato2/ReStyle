@@ -93,3 +93,7 @@ ion-content.pageContent {
   align-items: baseline;
   gap: var(--rs-space-5);
 }
+
+.auth-error {
+  color: var(--ion-color-danger);
+}
