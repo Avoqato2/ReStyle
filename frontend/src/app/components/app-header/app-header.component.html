@@ -1,9 +1,8 @@
 <ion-header>
   <ion-toolbar>
     <ion-buttons slot="start">
-      @if (variant() === 'main') {
-      } @else {
-        <ion-back-button [defaultHref]="backHref()" text=""></ion-back-button>
+      @if (showBackButton()) {
+        <ion-back-button defaultHref="/tabs/home" text=""></ion-back-button>
       }
     </ion-buttons>
 
@@ -11,7 +10,7 @@
       <img src="/assets/branding/restyle-logo-small.svg" alt="ReStyle Logo" class="logo" />
     </div>
 
-    @if (variant() === 'main') {
+    @if (!showBackButton()) {
       <ion-buttons slot="end">
         <ion-button routerLink="/tabs/profile">
           @if (avatarUrl()) {
