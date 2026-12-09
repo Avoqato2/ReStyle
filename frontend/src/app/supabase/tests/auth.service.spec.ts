@@ -9,7 +9,7 @@ import {
 } from '@supabase/supabase-js';
 import { Browser } from '@capacitor/browser';
 import { Capacitor } from '@capacitor/core';
-import type { MockInstance } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from 'vitest';
 
 import { authError } from '../services/auth/auth-errors';
 import { SUPABASE_CLIENT } from '../supabase.client';

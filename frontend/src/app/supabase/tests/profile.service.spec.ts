@@ -2,7 +2,9 @@ import { TestBed } from '@angular/core/testing';
 
 import { SUPABASE_CLIENT } from '../supabase.client';
 import { ProfileService } from '../services/profile.service';
+import { AuthService } from '../services/auth/auth.service';
 import type { Tables } from '../supabase.types';
+import { describe, expect, it, vi } from 'vitest';
 
 type Profile = Tables<'profiles'>;
 type Result = { data: unknown; error: unknown };
@@ -60,9 +62,16 @@ function setup(options: { profileResults?: Result[]; session?: { user: { id: str
       signOut: vi.fn().mockResolvedValue({ error: null }),
     },
   };
+  // ProfileService registriert sich beim AuthService für den Logout-Cleanup.
+  const authService = { registerSignOutCleanup: vi.fn() };
 
-  TestBed.configureTestingModule({ providers: [{ provide: SUPABASE_CLIENT, useValue: client }] });
-  return { service: TestBed.inject(ProfileService), client, bucket, calls: query.calls };
+  TestBed.configureTestingModule({
+    providers: [
+      { provide: SUPABASE_CLIENT, useValue: client },
+      { provide: AuthService, useValue: authService },
+    ],
+  });
+  return { service: TestBed.inject(ProfileService), client, bucket, authService, calls: query.calls };
 }
 
 function file(type = 'image/jpeg'): Blob {
@@ -227,6 +236,110 @@ describe('ProfileService', () => {
       bucket.createSignedUrl.mockResolvedValue({ data: null, error });
 
       await expect(service.getAvatarUrl('p')).rejects.toBe(error);
+    });
+  });
+
+  describe('avatarUrl', () => {
+    it('ist am Anfang leer', () => {
+      const { service } = setup();
+
+      expect(service.avatarUrl()).toBeNull();
+    });
+
+    it('loadAvatar setzt die Signed URL des gespeicherten Bilds', async () => {
+      const { service, bucket } = setup({
+        profileResults: [{ data: profile({ avatar_path: `${USER_ID}/a.jpg` }), error: null }],
+      });
+
+      await service.loadAvatar();
+
+      expect(bucket.createSignedUrl).toHaveBeenCalledWith(`${USER_ID}/a.jpg`, 3600);
+      expect(service.avatarUrl()).toBe('https://signed.test/a');
+    });
+
+    it('loadAvatar lässt die URL leer ohne Profilbild', async () => {
+      const { service, bucket } = setup({ profileResults: [{ data: profile(), error: null }] });
+
+      await service.loadAvatar();
+
+      expect(bucket.createSignedUrl).not.toHaveBeenCalled();
+      expect(service.avatarUrl()).toBeNull();
+    });
+
+    it('loadAvatar lädt nur einmal, auch bei mehreren Aufrufen', async () => {
+      const { service, client } = setup({
+        profileResults: [{ data: profile({ avatar_path: `${USER_ID}/a.jpg` }), error: null }],
+      });
+
+      await Promise.all([service.loadAvatar(), service.loadAvatar()]);
+      await service.loadAvatar();
+
+      expect(client.from).toHaveBeenCalledTimes(1);
+    });
+
+    it('loadAvatar versucht es nach einem Fehler erneut', async () => {
+      const { service, client } = setup({
+        profileResults: [
+          { data: null, error: new Error('offline') },
+          { data: profile({ avatar_path: `${USER_ID}/a.jpg` }), error: null },
+        ],
+      });
+
+      await service.loadAvatar();
+      expect(service.avatarUrl()).toBeNull();
+
+      await service.loadAvatar();
+      expect(client.from).toHaveBeenCalledTimes(2);
+      expect(service.avatarUrl()).toBe('https://signed.test/a');
+    });
+
+    it('uploadAvatar aktualisiert die URL auf das neue Bild', async () => {
+      const { service, bucket } = setup({
+        profileResults: [
+          { data: profile(), error: null },
+          { data: profile({ avatar_path: `${USER_ID}/neu.png` }), error: null },
+        ],
+      });
+
+      await service.uploadAvatar(file('image/png'));
+
+      expect(bucket.createSignedUrl).toHaveBeenCalledWith(`${USER_ID}/neu.png`, 3600);
+      expect(service.avatarUrl()).toBe('https://signed.test/a');
+    });
+
+    it('removeAvatar leert die URL', async () => {
+      const { service } = setup({
+        profileResults: [
+          { data: profile({ avatar_path: `${USER_ID}/a.jpg` }), error: null }, // loadAvatar
+          { data: profile({ avatar_path: `${USER_ID}/a.jpg` }), error: null }, // removeAvatar: getOwn
+          { data: profile(), error: null }, // removeAvatar: update
+        ],
+      });
+      await service.loadAvatar();
+      expect(service.avatarUrl()).not.toBeNull();
+
+      await service.removeAvatar();
+
+      expect(service.avatarUrl()).toBeNull();
+    });
+
+    it('registriert einen Logout-Cleanup, der die URL zurücksetzt', async () => {
+      const { service, authService, client } = setup({
+        profileResults: [
+          { data: profile({ avatar_path: `${USER_ID}/a.jpg` }), error: null },
+          { data: profile({ avatar_path: `${USER_ID}/b.jpg` }), error: null },
+        ],
+      });
+      await service.loadAvatar();
+      expect(authService.registerSignOutCleanup).toHaveBeenCalledTimes(1);
+
+      const cleanup = authService.registerSignOutCleanup.mock.calls[0][0] as () => void;
+      cleanup();
+
+      expect(service.avatarUrl()).toBeNull();
+      // Nach dem Logout wird beim nächsten loadAvatar neu geladen (z. B. anderer User).
+      await service.loadAvatar();
+      expect(client.from).toHaveBeenCalledTimes(2);
     });
   });
 
