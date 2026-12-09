@@ -66,11 +66,11 @@ export class AuthPage {
       return;
     }
     if (this.mode === 'register') {
-      await this.router.navigateByUrl('/confirmation-mail', {
-        state: { email: this.email, flow: 'signUp' },
+      await this.router.navigate(['/confirmation-mail'], {
+        state: { email: this.email },
       });
     } else {
-      await this.navCtrl.navigateRoot('/tabs/home');
+      await this.router.navigateByUrl('/tabs/home');
     }
   }
 
