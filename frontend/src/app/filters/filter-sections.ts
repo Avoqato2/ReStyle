@@ -27,7 +27,7 @@ const FAVORITE_SECTION: FilterSection = {
 };
 
 export const GARMENT_SECTIONS: FilterSection[] = [
-  { title: 'Kategorien', icon: 'options', key: 'categories', options: GARMENT_CATEGORIES },
+  { title: 'Kategorien', icon: 'shapes', key: 'categories', options: GARMENT_CATEGORIES },
   FAVORITE_SECTION,
   {
     title: 'Marke',
@@ -41,9 +41,9 @@ export const GARMENT_SECTIONS: FilterSection[] = [
       { value: 'Mango', label: 'Mango' },
     ],
   },
-  { title: 'Farbe', icon: 'options', key: 'colors', options: GARMENT_COLORS },
+  { title: 'Farbe', icon: 'color-palette', key: 'colors', options: GARMENT_COLORS },
   // Platzhalter, noch ohne Filterlogik
-  { title: 'Material', icon: 'options', options: GARMENT_MATERIALS },
+  { title: 'Material', icon: 'hardware-chip', options: GARMENT_MATERIALS },
   SEASON_SECTION,
 ];
 
