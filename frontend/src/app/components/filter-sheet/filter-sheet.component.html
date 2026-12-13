@@ -31,6 +31,7 @@
             <div slot="content" class="filter-sheet__chips">
               @for (option of section.options; track option.value) {
                 <app-chip
+                  variant="secondary"
                   [selected]="isSelected(section, option.value)"
                   [disabled]="!section.key"
                   (selectedChange)="toggle(section, option.value)">
