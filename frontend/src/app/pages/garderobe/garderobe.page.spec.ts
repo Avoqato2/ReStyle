@@ -7,9 +7,10 @@ import { GarmentService } from '../../supabase/services/garment.service';
 describe('GarderobePage', () => {
   let component: GarderobePage;
   let fixture: ComponentFixture<GarderobePage>;
+  let garmentServiceMock: Record<'getAll' | 'getImageUrls' | 'delete', ReturnType<typeof vi.fn>>;
 
   beforeEach(async () => {
-    const garmentServiceMock = {
+    garmentServiceMock = {
       getAll: vi.fn().mockResolvedValue([]),
       getImageUrls: vi.fn().mockResolvedValue({}),
       delete: vi.fn().mockResolvedValue(undefined),
@@ -27,5 +28,19 @@ describe('GarderobePage', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('reloads garments with applied filter', async () => {
+    await component.applyFilter({ colors: ['blue'] });
+
+    expect(garmentServiceMock.getAll).toHaveBeenLastCalledWith({ colors: ['blue'] });
+  });
+
+  it('shows filter hint instead of empty wardrobe when filter matches nothing', async () => {
+    await component.applyFilter({ favorite: true });
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.textContent).toContain('Keine Teile passen zu deinen Filtern');
+    expect(fixture.nativeElement.textContent).not.toContain('Meine Garderobe ist noch leer');
   });
 });

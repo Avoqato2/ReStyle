@@ -22,6 +22,19 @@
     var(--ion-item-border-color, var(--ion-border-color, var(--ion-color-step-150, rgba(0, 0, 0, 0.13))));
 }
 
+// Text-Link statt Button-Optik, Muster wie .auth-link
+.filter-sheet__reset {
+  margin-inline-start: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ion-color-secondary);
+  font-family: var(--rs-font-body);
+  font-size: var(--rs-font-size-sm);
+  font-weight: var(--rs-font-weight-medium);
+  cursor: pointer;
+}
+
 .filter-sheet__icon {
   font-size: var(--rs-icon-size);
   color: var(--rs-color-icon-primary);
@@ -65,4 +78,9 @@
   flex-wrap: wrap;
   gap: var(--rs-space-2);
   padding-top: var(--rs-space-2);
+}
+
+.filter-sheet__footer {
+  padding: var(--rs-space-4);
+  background: var(--rs-color-bg-canvas);
 }

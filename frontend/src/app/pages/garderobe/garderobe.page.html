@@ -11,6 +11,8 @@
   </div>
   @if (isLoading()) {
   <p>Garderobe wird geladen...</p>
+  } @else if (garments().length === 0 && hasActiveFilter()) {
+  <ion-text class="garderobeHint">Keine Teile passen zu deinen Filtern.</ion-text>
   } @else if (garments().length === 0) {
   <div class="emptyGarderobe">
     <ion-title class="garderobeEmpty">Meine Garderobe ist noch leer.</ion-title>
@@ -73,5 +75,5 @@
     }
   </ion-accordion-group>
   }
-  <app-filter-sheet trigger="open-filter" />
+  <app-filter-sheet trigger="open-filter" (applied)="applyFilter($event)" />
 </ion-content>

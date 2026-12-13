@@ -18,7 +18,7 @@ import {
   IonRouterOutlet,
 } from '@ionic/angular';
 
-import { GarmentService, type Garment } from '../../supabase/services/garment.service';
+import { GarmentService, type Garment, type GarmentFilter } from '../../supabase/services/garment.service';
 import { CATEGORY_LABELS, GARMENT_LAYERS, GarmentLayer, LAYER_LABELS } from '../add-garment/garment.constants';
 import { AppHeaderComponent } from '../../components/app-header/app-header.component';
 import { GarmentCardComponent } from '../../components/garment-card/garment-card.component';
@@ -66,6 +66,10 @@ export class GarderobePage {
   garments = signal<GarmentWithUrl[]>([]);
   isLoading = signal<boolean>(false);
 
+  // Zuletzt im Filter-Sheet angewendeter Filter, leer = alle Teile
+  filter = signal<GarmentFilter>({});
+  hasActiveFilter = computed(() => Object.keys(this.filter()).length > 0);
+
   readonly layers = GARMENT_LAYERS;
   readonly categoryLabels = CATEGORY_LABELS;
   readonly layerLabels = LAYER_LABELS;
@@ -105,7 +109,7 @@ export class GarderobePage {
     try {
       this.isLoading.set(true);
 
-      const items = await this.garmentService.getAll();
+      const items = await this.garmentService.getAll(this.filter());
       const paths = items.map((g) => g.image_path).filter(Boolean);
       const urls = await this.garmentService.getImageUrls(paths);
 
@@ -120,6 +124,11 @@ export class GarderobePage {
     } finally {
       this.isLoading.set(false);
     }
+  }
+
+  async applyFilter(filter: GarmentFilter) {
+    this.filter.set(filter);
+    await this.loadGarments();
   }
 
   async deleteGarment(garmentId: string) {

@@ -1,16 +1,19 @@
 <ion-modal
+  #modal
   class="filter-sheet"
   [trigger]="trigger()"
   [initialBreakpoint]="0.5"
   [breakpoints]="[0, 0.5, 1]"
   [handle]="true"
   [expandToScroll]="false"
-  [keepContentsMounted]="true">
+  [keepContentsMounted]="true"
+  (ionModalDidDismiss)="discardDraft()">
   <ng-template>
     <ion-content class="filter-sheet__content">
       <div class="filter-sheet__header">
         <ion-icon name="options" class="filter-sheet__icon" aria-hidden="true"></ion-icon>
         <ion-text class="filter-sheet__title">Filter</ion-text>
+        <button type="button" class="filter-sheet__reset" (click)="reset()">Zurücksetzen</button>
       </div>
 
       <!-- Ohne [value] sind beim Öffnen alle Sections zugeklappt -->
@@ -27,12 +30,20 @@
             </ion-item>
             <div slot="content" class="filter-sheet__chips">
               @for (option of section.options; track option.value) {
-                <app-chip>{{ option.label }}</app-chip>
+                <app-chip
+                  [selected]="isSelected(section, option.value)"
+                  [disabled]="!section.key"
+                  (selectedChange)="toggle(section, option.value)">
+                  {{ option.label }}
+                </app-chip>
               }
             </div>
           </ion-accordion>
         }
       </ion-accordion-group>
     </ion-content>
+    <ion-footer class="filter-sheet__footer">
+      <app-button expand="block" (click)="apply()">Anwenden</app-button>
+    </ion-footer>
   </ng-template>
 </ion-modal>
