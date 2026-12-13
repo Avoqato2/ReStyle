@@ -1,5 +1,7 @@
 import { Component, computed, input } from '@angular/core';
-import { IonContent, IonModal, IonText } from '@ionic/angular';
+import { IonAccordion, IonAccordionGroup, IonContent, IonIcon, IonItem, IonModal, IonText } from '@ionic/angular';
+import { addIcons } from 'ionicons';
+import { options } from 'ionicons/icons';
 
 import { AppChipComponent } from '../app-chip/app-chip.component';
 import { GARMENT_LAYERS } from '../../pages/add-garment/garment.constants';
@@ -57,7 +59,7 @@ const OUTFIT_SECTIONS: FilterSection[] = [
 @Component({
   selector: 'app-filter-sheet',
   standalone: true,
-  imports: [IonModal, IonContent, IonText, AppChipComponent],
+  imports: [IonModal, IonContent, IonText, IonIcon, IonItem, IonAccordionGroup, IonAccordion, AppChipComponent],
   templateUrl: './filter-sheet.component.html',
   styleUrls: ['./filter-sheet.component.scss'],
 })
@@ -67,4 +69,8 @@ export class FilterSheetComponent {
   type = input<FilterSheetType>('garment');
 
   readonly sections = computed(() => (this.type() === 'outfit' ? OUTFIT_SECTIONS : GARMENT_SECTIONS));
+
+  constructor() {
+    addIcons({ options });
+  }
 }

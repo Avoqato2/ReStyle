@@ -8,18 +8,27 @@
   [keepContentsMounted]="true">
   <ng-template>
     <ion-content class="filter-sheet__content">
-      <ion-text class="filter-sheet__title">Filter</ion-text>
+      <div class="filter-sheet__header">
+        <ion-icon name="options" class="filter-sheet__icon" aria-hidden="true"></ion-icon>
+        <ion-text class="filter-sheet__title">Filter</ion-text>
+      </div>
 
-      @for (section of sections(); track section.title) {
-        <section class="filter-sheet__section">
-          <ion-text class="filter-sheet__section-title">{{ section.title }}</ion-text>
-          <div class="filter-sheet__chips">
-            @for (option of section.options; track option.value) {
-              <app-chip>{{ option.label }}</app-chip>
-            }
-          </div>
-        </section>
-      }
+      <!-- Ohne [value] sind beim Öffnen alle Sections zugeklappt -->
+      <ion-accordion-group [multiple]="true">
+        @for (section of sections(); track section.title) {
+          <ion-accordion class="filter-sheet__section" [value]="section.title">
+            <ion-item slot="header" lines="none">
+              <ion-icon name="options" slot="start" class="filter-sheet__section-icon" aria-hidden="true"></ion-icon>
+              <ion-text class="filter-sheet__section-title">{{ section.title }}</ion-text>
+            </ion-item>
+            <div slot="content" class="filter-sheet__chips">
+              @for (option of section.options; track option.value) {
+                <app-chip>{{ option.label }}</app-chip>
+              }
+            </div>
+          </ion-accordion>
+        }
+      </ion-accordion-group>
     </ion-content>
   </ng-template>
 </ion-modal>
