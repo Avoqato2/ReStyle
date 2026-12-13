@@ -52,7 +52,7 @@ jobs:
 
       - uses: supabase/setup-cli@v3
         with:
-          version: latest
+          version: 3.6.0
 
       - name: Test Database Migrations
         run: |
@@ -75,7 +75,7 @@ jobs:
 
       - uses: supabase/setup-cli@v3
         with:
-          version: latest
+          version: 3.6.0
 
       - name: Deploy DB
         env:
