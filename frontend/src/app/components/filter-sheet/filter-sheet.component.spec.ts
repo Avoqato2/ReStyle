@@ -51,7 +51,7 @@ describe('FilterSheetComponent', () => {
     fixture.componentRef.setInput('type', 'outfit');
     fixture.detectChanges();
 
-    expect(sectionTitles()).toEqual(['Saison', 'Status', 'Sonstiges']);
+    expect(sectionTitles()).toEqual(['Saison', 'Status', 'Favoriten']);
   });
 
   describe('selection', () => {

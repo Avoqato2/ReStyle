@@ -20,18 +20,18 @@ const SEASON_SECTION: FilterSection = {
 };
 
 const FAVORITE_SECTION: FilterSection = {
-  title: 'Sonstiges',
+  title: 'Favoriten',
   icon: 'heart',
   key: 'favorite',
-  options: [{ value: 'favorite', label: 'Favoriten' }],
+  options: [{ value: 'favorite', label: 'Nur Favoriten' }],
 };
 
 export const GARMENT_SECTIONS: FilterSection[] = [
   { title: 'Kategorien', icon: 'options', key: 'categories', options: GARMENT_CATEGORIES },
-  { title: 'Favoriten', icon: 'options', key: 'favorite', options: [{ value: 'favorite', label: 'Nur Favoriten' }] },
+  FAVORITE_SECTION,
   {
     title: 'Marke',
-    icon: 'options',
+    icon: 'pricetag',
     // Platzhalter mit Testdaten, später aus den eigenen Garments laden
     options: [
       { value: 'Zara', label: 'Zara' },
