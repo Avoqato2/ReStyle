@@ -4,15 +4,17 @@ import { addIcons } from 'ionicons';
 import { options } from 'ionicons/icons';
 
 import { AppChipComponent } from '../app-chip/app-chip.component';
-import { GARMENT_LAYERS } from '../../pages/add-garment/garment.constants';
+import { GARMENT_CATEGORIES, GARMENT_COLORS, GARMENT_MATERIALS } from '../../pages/add-garment/garment.constants';
 
 type ChipOption = { value: string; label: string };
-type FilterSection = { title: string; options: ChipOption[] };
+// icon = Ionicons-Name, muss in addIcons registriert sein
+type FilterSection = { title: string; icon: string; options: ChipOption[] };
 export type FilterSheetType = 'garment' | 'outfit';
 
 // Testdaten, noch ohne Filterlogik
 const SEASON_SECTION: FilterSection = {
   title: 'Saison',
+  icon: 'options',
   options: [
     { value: 'spring', label: 'Frühling' },
     { value: 'summer', label: 'Sommer' },
@@ -24,23 +26,28 @@ const SEASON_SECTION: FilterSection = {
 
 const FAVORITE_SECTION: FilterSection = {
   title: 'Sonstiges',
+  icon: 'options',
   options: [{ value: 'favorite', label: 'Favoriten' }],
 };
 
 const GARMENT_SECTIONS: FilterSection[] = [
-  { title: 'Layer', options: GARMENT_LAYERS },
-  SEASON_SECTION,
+  { title: 'Kategorien', icon: 'options', options: GARMENT_CATEGORIES },
+  { title: 'Favoriten', icon: 'options', options: [{ value: 'favorite', label: 'Nur Favoriten' }] },
   {
-    title: 'Farbe',
+    title: 'Marke',
+    icon: 'options',
+    // Testdaten, später aus den eigenen Garments laden
     options: [
-      { value: 'black', label: 'Schwarz' },
-      { value: 'white', label: 'Weiß' },
-      { value: 'blue', label: 'Blau' },
-      { value: 'red', label: 'Rot' },
-      { value: 'beige', label: 'Beige' },
+      { value: 'Zara', label: 'Zara' },
+      { value: 'H&M', label: 'H&M' },
+      { value: 'Nike', label: 'Nike' },
+      { value: "Levi's", label: "Levi's" },
+      { value: 'Mango', label: 'Mango' },
     ],
   },
-  FAVORITE_SECTION,
+  { title: 'Farbe', icon: 'options', options: GARMENT_COLORS },
+  { title: 'Material', icon: 'options', options: GARMENT_MATERIALS },
+  SEASON_SECTION,
 ];
 
 // Kein Status-Chip gewählt = alle Outfits
@@ -48,6 +55,7 @@ const OUTFIT_SECTIONS: FilterSection[] = [
   SEASON_SECTION,
   {
     title: 'Status',
+    icon: 'options',
     options: [
       { value: 'complete', label: 'Vollständig' },
       { value: 'incomplete', label: 'Unvollständig' },

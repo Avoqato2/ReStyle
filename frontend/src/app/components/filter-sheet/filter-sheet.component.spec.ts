@@ -40,7 +40,7 @@ describe('FilterSheetComponent', () => {
     );
 
   it('shows garment sections by default', () => {
-    expect(sectionTitles()).toEqual(['Layer', 'Saison', 'Farbe', 'Sonstiges']);
+    expect(sectionTitles()).toEqual(['Kategorien', 'Favoriten', 'Marke', 'Farbe', 'Material', 'Saison']);
   });
 
   it('shows outfit sections for type outfit', () => {

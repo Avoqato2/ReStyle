@@ -17,8 +17,12 @@
       <ion-accordion-group [multiple]="true">
         @for (section of sections(); track section.title) {
           <ion-accordion class="filter-sheet__section" [value]="section.title">
-            <ion-item slot="header" lines="none">
-              <ion-icon name="options" slot="start" class="filter-sheet__section-icon" aria-hidden="true"></ion-icon>
+            <ion-item slot="header">
+              <ion-icon
+                [name]="section.icon"
+                slot="start"
+                class="filter-sheet__section-icon"
+                aria-hidden="true"></ion-icon>
               <ion-text class="filter-sheet__section-title">{{ section.title }}</ion-text>
             </ion-item>
             <div slot="content" class="filter-sheet__chips">
