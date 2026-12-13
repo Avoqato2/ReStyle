@@ -1,5 +1,5 @@
-import type { GarmentFilter } from '../../supabase/services/garment.service';
-import type { Enums } from '../../supabase/supabase.types';
+import type { GarmentFilter } from '../supabase/services/garment.service';
+import type { Enums } from '../supabase/supabase.types';
 
 // Welchem Filterfeld eine Section zugeordnet ist. 'status' gibt es nur bei Outfits.
 export type FilterKey = 'categories' | 'colors' | 'seasons' | 'favorite' | 'status';

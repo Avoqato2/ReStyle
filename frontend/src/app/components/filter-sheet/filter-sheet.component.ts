@@ -10,76 +10,15 @@ import {
   IonText,
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
-import { options } from 'ionicons/icons';
+import { heart, leaf, options } from 'ionicons/icons';
 
 import { AppButtonComponent } from '../app-button/app-button.component';
 import { AppChipComponent } from '../app-chip/app-chip.component';
 import type { GarmentFilter } from '../../supabase/services/garment.service';
-import { type FilterKey, type FilterSelection, toGarmentFilter } from './garment-filter';
-import { GARMENT_CATEGORIES, GARMENT_COLORS, GARMENT_MATERIALS } from '../../pages/add-garment/garment.constants';
+import { type FilterSection, GARMENT_SECTIONS, OUTFIT_SECTIONS } from '../../filters/filter-sections';
+import { type FilterSelection, toGarmentFilter } from '../../filters/garment-filter';
 
-type ChipOption = { value: string; label: string };
-// icon = Ionicons-Name, muss in addIcons registriert sein.
-// Ohne key: Platzhalter, Chips deaktiviert und ohne Filterwirkung.
-export type FilterSection = { title: string; icon: string; key?: FilterKey; options: ChipOption[] };
 export type FilterSheetType = 'garment' | 'outfit';
-
-// Testdaten, noch ohne Filterlogik
-const SEASON_SECTION: FilterSection = {
-  title: 'Saison',
-  icon: 'options',
-  key: 'seasons',
-  options: [
-    { value: 'spring', label: 'Frühling' },
-    { value: 'summer', label: 'Sommer' },
-    { value: 'autumn', label: 'Herbst' },
-    { value: 'winter', label: 'Winter' },
-    { value: 'transitional_season', label: 'Übergang' },
-  ],
-};
-
-const FAVORITE_SECTION: FilterSection = {
-  title: 'Sonstiges',
-  icon: 'options',
-  key: 'favorite',
-  options: [{ value: 'favorite', label: 'Favoriten' }],
-};
-
-const GARMENT_SECTIONS: FilterSection[] = [
-  { title: 'Kategorien', icon: 'options', key: 'categories', options: GARMENT_CATEGORIES },
-  { title: 'Favoriten', icon: 'options', key: 'favorite', options: [{ value: 'favorite', label: 'Nur Favoriten' }] },
-  {
-    title: 'Marke',
-    icon: 'options',
-    // Platzhalter mit Testdaten, später aus den eigenen Garments laden
-    options: [
-      { value: 'Zara', label: 'Zara' },
-      { value: 'H&M', label: 'H&M' },
-      { value: 'Nike', label: 'Nike' },
-      { value: "Levi's", label: "Levi's" },
-      { value: 'Mango', label: 'Mango' },
-    ],
-  },
-  { title: 'Farbe', icon: 'options', key: 'colors', options: GARMENT_COLORS },
-  // Platzhalter, noch ohne Filterlogik
-  { title: 'Material', icon: 'options', options: GARMENT_MATERIALS },
-  SEASON_SECTION,
-];
-
-// Kein Status-Chip gewählt = alle Outfits
-const OUTFIT_SECTIONS: FilterSection[] = [
-  SEASON_SECTION,
-  {
-    title: 'Status',
-    icon: 'options',
-    key: 'status',
-    options: [
-      { value: 'complete', label: 'Vollständig' },
-      { value: 'incomplete', label: 'Unvollständig' },
-    ],
-  },
-  FAVORITE_SECTION,
-];
 
 @Component({
   selector: 'app-filter-sheet',
@@ -116,7 +55,7 @@ export class FilterSheetComponent {
   private readonly modal = viewChild.required('modal', { read: ElementRef });
 
   constructor() {
-    addIcons({ options });
+    addIcons({ options, leaf, heart });
   }
 
   isSelected(section: FilterSection, value: string): boolean {

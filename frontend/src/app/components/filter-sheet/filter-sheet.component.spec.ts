@@ -3,7 +3,8 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { vi } from 'vitest';
 
 import type { GarmentFilter } from '../../supabase/services/garment.service';
-import { FilterSheetComponent, type FilterSection } from './filter-sheet.component';
+import type { FilterSection } from '../../filters/filter-sections';
+import { FilterSheetComponent } from './filter-sheet.component';
 
 describe('FilterSheetComponent', () => {
   let fixture: ComponentFixture<FilterSheetComponent>;
