@@ -9,9 +9,13 @@
     </div>
     <ion-text class="pageSubLine">Alle meine Teile, ansehen und bearbeiten</ion-text>
   </div>
-  @if (isLoading()) {
+  @if (hasGarments()) {
+  <app-search-bar placeholder="Kleidungsnamen suchen …" (searchChange)="onSearchChange($event)"></app-search-bar>
+  }
+  <!-- Ladetext nur beim ersten Laden, sonst bleibt die Liste bei der Suche stehen (kein Flackern) -->
+  @if (isLoading() && !hasGarments()) {
   <p>Garderobe wird geladen...</p>
-  } @else if (garments().length === 0) {
+  } @else if (!hasGarments()) {
   <div class="emptyGarderobe">
     <ion-title class="garderobeEmpty">Meine Garderobe ist noch leer.</ion-title>
     <ion-text class="garderobeHint">Füge erste Kleidungsstücke hinzu und gestalte deine persönliche Garderobe.
@@ -23,12 +27,10 @@
       </ion-fab-button>
     </div>
   </div>
+  } @else if (garments().length === 0) {
+  <ion-text class="noResults">Keine Teile zu „{{ search() }}“ gefunden.</ion-text>
   } @else {
   <ion-accordion-group [multiple]="true" [value]="openAccordions">
-    <div class="searchBarContainer">
-    <ion-searchbar class="garmentSearchBar" placeholder="Kleidungsnamen suchen …" show-clear-button="focus">
-    </ion-searchbar>
-    </div>
     @for (layer of layers; track layer.value) {
     @let layerItems = garmentsByLayer()[layer.value] ?? [];
 
