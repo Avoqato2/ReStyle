@@ -10,7 +10,7 @@ import {
   IonText,
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
-import { colorPalette, hardwareChip, heart, leaf, options, pricetag, shapes } from 'ionicons/icons';
+import { colorPalette, heart, leaf, options, shapes } from 'ionicons/icons';
 
 import { AppButtonComponent } from '../app-button/app-button.component';
 import { AppChipComponent } from '../app-chip/app-chip.component';
@@ -55,7 +55,7 @@ export class FilterSheetComponent {
   private readonly modal = viewChild.required('modal', { read: ElementRef });
 
   constructor() {
-    addIcons({ options, leaf, heart, shapes, pricetag, colorPalette, hardwareChip });
+    addIcons({ options, leaf, heart, shapes, colorPalette });
   }
 
   isSelected(section: FilterSection, value: string): boolean {

@@ -44,7 +44,7 @@ describe('FilterSheetComponent', () => {
     );
 
   it('shows garment sections by default', () => {
-    expect(sectionTitles()).toEqual(['Kategorien', 'Favoriten', 'Marke', 'Farbe', 'Material', 'Saison']);
+    expect(sectionTitles()).toEqual(['Kategorien', 'Favoriten', 'Farbe', 'Saison']);
   });
 
   it('shows outfit sections for type outfit', () => {
@@ -79,24 +79,6 @@ describe('FilterSheetComponent', () => {
       cmp.toggle(section('Farbe'), 'blue');
 
       expect(cmp.isSelected(section('Farbe'), 'blue')).toBe(false);
-    });
-
-    it('ignores toggle on sections without key', () => {
-      cmp.toggle(section('Marke'), 'Zara');
-
-      expect(cmp.isSelected(section('Marke'), 'Zara')).toBe(false);
-    });
-
-    it('disables brand and material chips only', () => {
-      const chips = (title: string) =>
-        Array.from(fixture.nativeElement.querySelectorAll('ion-accordion') as NodeListOf<HTMLElement>)
-          .find((el) => el.querySelector('.filter-sheet__section-title')?.textContent?.trim() === title)!
-          .querySelectorAll('ion-chip') as NodeListOf<HTMLElement & { disabled: boolean }>;
-
-      expect(chips('Marke').length).toBeGreaterThan(0);
-      expect(Array.from(chips('Marke')).every((c) => c.disabled)).toBe(true);
-      expect(Array.from(chips('Material')).every((c) => c.disabled)).toBe(true);
-      expect(Array.from(chips('Farbe')).some((c) => c.disabled)).toBe(false);
     });
 
     it('reset clears selection and emits empty filter', () => {

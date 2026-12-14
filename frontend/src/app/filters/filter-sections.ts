@@ -1,4 +1,4 @@
-import { GARMENT_CATEGORIES, GARMENT_COLORS, GARMENT_MATERIALS } from '../pages/add-garment/garment.constants';
+import { GARMENT_CATEGORIES, GARMENT_COLORS } from '../pages/add-garment/garment.constants';
 import type { FilterKey } from './garment-filter';
 
 export type ChipOption = { value: string; label: string };
@@ -29,21 +29,7 @@ const FAVORITE_SECTION: FilterSection = {
 export const GARMENT_SECTIONS: FilterSection[] = [
   { title: 'Kategorien', icon: 'shapes', key: 'categories', options: GARMENT_CATEGORIES },
   FAVORITE_SECTION,
-  {
-    title: 'Marke',
-    icon: 'pricetag',
-    // Platzhalter mit Testdaten, später aus den eigenen Garments laden
-    options: [
-      { value: 'Zara', label: 'Zara' },
-      { value: 'H&M', label: 'H&M' },
-      { value: 'Nike', label: 'Nike' },
-      { value: "Levi's", label: "Levi's" },
-      { value: 'Mango', label: 'Mango' },
-    ],
-  },
   { title: 'Farbe', icon: 'color-palette', key: 'colors', options: GARMENT_COLORS },
-  // Platzhalter, noch ohne Filterlogik
-  { title: 'Material', icon: 'hardware-chip', options: GARMENT_MATERIALS },
   SEASON_SECTION,
 ];
 
