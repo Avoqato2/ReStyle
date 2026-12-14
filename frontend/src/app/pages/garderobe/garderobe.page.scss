@@ -106,3 +106,9 @@ ion-accordion div[slot="content"] ion-grid {
   margin-bottom: var(--rs-space-2);
   margin-top: var(--rs-space-2);
 }
+
+.noResults {
+  display: block;
+  text-align: center;
+  color: var(--rs-color-text-muted);
+}
