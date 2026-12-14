@@ -4,7 +4,7 @@
       <ion-text class="pageHeadLine">Meine Garderobe</ion-text>
       <div class="buttonContainer">
         <ion-icon name="add-circle"></ion-icon>
-        <ion-icon name="options-outline"></ion-icon>
+        <ion-icon id="open-filter" name="options"></ion-icon>
       </div>
     </div>
     <ion-text class="pageSubLine">Alle meine Teile, ansehen und bearbeiten</ion-text>
@@ -28,7 +28,15 @@
     </div>
   </div>
   } @else if (garments().length === 0) {
-  <ion-text class="noResults">Keine Teile zu „{{ search() }}“ gefunden.</ion-text>
+  <ion-text class="noResults">
+    @if (search() && hasActiveFilter()) {
+    Keine Teile zu „{{ search() }}“ mit deinen Filtern gefunden.
+    } @else if (search()) {
+    Keine Teile zu „{{ search() }}“ gefunden.
+    } @else {
+    Keine Teile passen zu deinen Filtern.
+    }
+  </ion-text>
   } @else {
   <ion-accordion-group [multiple]="true" [value]="openAccordions">
     @for (layer of layers; track layer.value) {
@@ -76,4 +84,5 @@
     }
   </ion-accordion-group>
   }
+  <app-filter-sheet trigger="open-filter" (applied)="applyFilter($event)" />
 </ion-content>

@@ -1,0 +1,93 @@
+.filter-sheet {
+  --border-radius: var(--rs-radius-xl);
+  --box-shadow: var(--rs-shadow-overlay);
+  --background: var(--rs-color-bg-canvas);
+}
+
+.filter-sheet__content {
+  --padding-start: var(--rs-space-4);
+  --padding-end: var(--rs-space-4);
+  --padding-top: var(--rs-space-6);
+  --padding-bottom: var(--rs-space-6);
+}
+
+.filter-sheet__header {
+  display: flex;
+  align-items: center;
+  gap: var(--rs-space-2);
+  margin-bottom: var(--rs-space-4);
+  padding-bottom: var(--rs-space-4);
+  // Gleiche Linie wie ion-item / ion-item-divider
+  border-bottom: 1px solid
+    var(--ion-item-border-color, var(--ion-border-color, var(--ion-color-step-150, rgba(0, 0, 0, 0.13))));
+}
+
+// Text-Link statt Button-Optik, Muster wie .auth-link
+.filter-sheet__reset {
+  margin-inline-start: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ion-color-secondary);
+  font-family: var(--rs-font-body);
+  font-size: var(--rs-font-size-sm);
+  font-weight: var(--rs-font-weight-medium);
+  cursor: pointer;
+}
+
+.filter-sheet__icon {
+  font-size: var(--rs-icon-size);
+  color: var(--rs-color-icon-primary);
+}
+
+.filter-sheet__title {
+  display: block;
+  font-family: var(--rs-font-heading);
+  font-weight: var(--rs-font-weight-bold);
+  font-size: var(--rs-font-size-llg);
+  color: var(--rs-color-text-primary);
+}
+
+.filter-sheet__section {
+  margin-bottom: var(--rs-space-4);
+  background: transparent;
+}
+
+.filter-sheet__section ion-item[slot='header'] {
+  --padding-start: 0;
+  --inner-padding-end: 0;
+  --background: transparent;
+}
+
+.filter-sheet__section-icon {
+  margin-inline-end: var(--rs-space-2);
+  font-size: var(--rs-icon-size);
+  color: var(--rs-color-icon-primary);
+}
+
+.filter-sheet__section-title {
+  display: block;
+  font-family: var(--rs-font-heading);
+  font-size: var(--rs-font-size-lg);
+  font-weight: var(--rs-font-weight-semibold);
+  color: var(--rs-color-text-primary);
+}
+
+.filter-sheet__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--rs-space-2);
+  padding-top: var(--rs-space-2);
+}
+
+.filter-sheet__palette {
+  padding-top: var(--rs-space-2);
+  // Platz für den Auswahl-Ring außerhalb der Kreise
+  padding-inline: var(--rs-space-1);
+  padding-bottom: var(--rs-space-1);
+}
+
+.filter-sheet__footer {
+  padding: var(--rs-space-4);
+  background: var(--rs-color-bg-canvas);
+}

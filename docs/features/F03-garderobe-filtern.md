@@ -7,7 +7,7 @@ Braucht F02. Filterlogik so bauen, dass F04 sie wiederverwendet.
 - Mehrere Filter kombinieren und zurücksetzen.
 
 ## Akzeptanz
-- [ ] Garments filtern: Layer, Kategorie, Farbe, Saison, Favoriten (nicht Marke, Material; SCRUM-170)
+- [ ] Garments filtern: Kategorie, Farbe, Saison, Favoriten
 - [ ] Outfits filtern: Saison, Status (vollständig / unvollständig / alle), Favoriten
 - [ ] Mehrere Filter kombinierbar (UND)
 - [ ] Aktive Filter sichtbar, einzeln und gesamt entfernbar
@@ -55,25 +55,62 @@ type OutfitFilter = {
 - `OutfitService.getAll` liefert `is_complete` mit. Typisieren die generierten Types das berechnete Feld nicht, eigener Typ `Outfit & { is_complete: boolean }`.
 - Tests: Unit (Mock prüft Filteraufrufe, leere Filter, Escaping), Integration (`is_complete` mit Seed- und unvollständigem Outfit, Insert ohne `season` scheitert).
 
-## Design Suchleiste (2026-12-04, SCRUM-183, `frontend/claude/feat/scrum-183-suche-garment`)
+## Design Filter-Sheet (2026-12-13, SCRUM-184, `frontend/claude/feat/SCRUM-184-filter`)
+
+Ziel: Garderobe über das Filter-Sheet filtern. Serverseitig über das bestehende `GarmentService.getAll(filter)`, Service bleibt unverändert.
 
 Entscheidungen:
-- Eigene Komponente `app-search-bar` (`components/search-bar/`), reine UI ohne Service-Zugriff → wiederverwendbar für Garderobe und später Outfits.
-- Verworfen: ControlValueAccessor (mehr Code, Debounce müsste jede Seite selbst bauen), Komponente mit Service-Aufruf (an Garments gebunden).
-- Suche serverseitig über `GarmentService.getAll({ search })`. Outfit-Suche erst mit der Outfit-Seite.
+- Garment-Sections: Kategorien, Favoriten, Farbe, Saison. Layer entfällt im Sheet.
+- Filter greift erst über „Anwenden“, nicht pro Chip.
+- Auswahl lebt im Sheet, Output `applied` liefert einen `GarmentFilter`. Kein globaler Filter-Service, kein Client-Filtern.
+
+Mapping Section → `GarmentFilter`:
+- Kategorien → `categories`, Farbe → `colors`, Saison → `seasons`, Favoriten → `favorite: true`
+
+Sheet:
+- `FilterSection` bekommt optionalen `key`.
+- Header rechts: „Zurücksetzen“ als Text-Button (`--ion-color-secondary`, keine Button-Optik). Leert alle Chips und wendet sofort an, Sheet bleibt offen.
+- Unten: `app-button` „Anwenden“ (`expand="block"`) im `ion-footer`. Wendet an und schließt das Sheet.
+- Schließen ohne „Anwenden“ verwirft die Auswahl, beim nächsten Öffnen gilt der zuletzt angewendete Stand.
+- Outfit-Sheet wird noch nicht angebunden, Outfit-Sections bekommen nur ihre `key`s.
+
+Garderobe-Seite:
+- Filter als Signal, bei `applied` neu laden mit `getAll(filter)`.
+- Kein Treffer bei aktivem Filter: Hinweis „Keine Teile passen zu deinen Filtern“ statt Leer-Garderobe.
+
+Tests:
+- Sheet: Auswahl → `GarmentFilter`, Zurücksetzen leert.
+- Garderobe: lädt mit angewendetem Filter neu.
+
+Backlog: aktive Filter auf der Seite anzeigen, Suchleiste anbinden, Outfits filtern.
+
+## Design Farbpalette (2026-12-14, SCRUM-184, `frontend/claude/feat/SCRUM-184-filter`)
+
+Ziel: Farb-Section im Filter-Sheet zeigt Farbkreise statt Text-Chips. Komponente wiederverwendbar (später `add-garment` u. a.), jetzt nur im Filter-Sheet eingebaut.
+
+Ansätze:
+- A (gewählt): eigene Komponente `components/color-palette/` (`app-color-palette`).
+- B (verworfen): Kreis-Variante von `app-chip`. Kreisform arbeitet gegen `ion-chip`, bläht den Chip auf.
 
 Komponente:
-- Input `placeholder` (Default „Suchen …“), Output `searchChange: string`.
-- Feuert 300 ms nach letzter Eingabe (`debounce` der `ion-searchbar`). Gilt auch beim Leeren: Ionic verzögert jedes `ionInput`.
-- Styling aus `garderobe.page.scss` wandert in die Komponente.
+- Input `options: ChipOption[]`, Auswahl `selected = model<string[]>([])`, Mehrfachauswahl (passt auch zu `garments.colors[]`).
+- Kreise im Raster mit 4 pro Reihe, Kreis = halbe Spaltenbreite (mittig), Abstand `--rs-space-5`, ohne Text. Name als `aria-label`, Zustand als `aria-pressed`.
+- Alle Kreise mit Rahmen `--rs-color-border-default`.
+- Ausgewählt: zusätzlicher Ring `--ion-color-secondary` + Häkchen (Ionicon `checkmark`) in Kontrastfarbe.
 
-Garderobe:
-- Signal `search` (getrimmt), `searchChange` → `loadGarments()` mit `getAll({ search })`. Nur die Antwort des letzten Aufrufs zählt.
-- „Garderobe wird geladen…“ nur beim ersten Laden, bei der Suche bleibt die Liste stehen.
-- Searchbar außerhalb des Leer-Zweigs: sichtbar, sobald die Garderobe Teile hat, auch wenn die Suche nichts findet.
-- 0 Treffer bei aktiver Suche → „Keine Teile zu „xy“ gefunden.“ statt Leerzustand „Garderobe ist noch leer“.
+Farben:
+- 18 Tokens `--rs-garment-color-<wert>` in `src/theme/variables.scss`, Hex-Werte passend zum Namen.
+- Gold/Silber mit leichtem Verlauf, Mehrfarbig als `conic-gradient` aus Tokens.
+- Zuordnung Wert → Token per Klassenname in der Komponente.
 
-Tests: Unit für Komponente (Eingabe und Leeren lösen `searchChange` aus) und Garderobe (Suchtext geht an `getAll`, Trefferlos-Text).
+Filter-Sheet:
+- `FilterSection` bekommt optionales `display?: 'chips' | 'swatches'` (Default `chips`), Farbe = `swatches`.
+- Palette an `draft()[key]` gebunden, Filterlogik unverändert.
+
+Tests:
+- Palette: rendert alle Optionen, Klick schaltet um, `aria-label`/`aria-pressed`.
+- Sheet: Farb-Section zeigt Palette statt Chips, Auswahl landet in `colors`.
 
 ## Offen
 - Figma-Links fehlen.
+- Confluence-Feature-Seite an geänderte Garment-Filter (Marke, Material, ohne Layer) anpassen.
