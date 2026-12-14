@@ -19,7 +19,6 @@ import {
 
 import { GarmentService, type Garment, type GarmentFilter } from '../../supabase/services/garment.service';
 import { CATEGORY_LABELS, GARMENT_LAYERS, GarmentLayer, LAYER_LABELS } from '../add-garment/garment.constants';
-import { AppHeaderComponent } from '../../components/app-header/app-header.component';
 import { GarmentCardComponent } from '../../components/garment-card/garment-card.component';
 import { FilterSheetComponent } from '../../components/filter-sheet/filter-sheet.component';
 import { SearchBarComponent } from '../../components/search-bar/search-bar.component';
