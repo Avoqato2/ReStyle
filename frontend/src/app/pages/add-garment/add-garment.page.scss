@@ -1,6 +1,7 @@
 .garment-preview {
   display: flex;
   justify-content: center;
+  margin-inline: var(--rs-space-8);
 
   &__frame {
     position: relative;
@@ -17,19 +18,27 @@
     right: -8px;
     bottom: -12px;
     z-index: 1;
+
+    --background: var(--ion-background-color);
+
+    ion-icon {
+      color: var(--ion-color-secondary);
+      font-size: var(--rs-icon-size-xl);
+    }
   }
 }
 
-.garment-preview__change {
-  --background: var(--ion-background-color);
-  --border-radius: 50%;     // optional: runder Button
-  --padding-start: 10px;
-  --padding-end: 10px;
+.garment-preview__change ::ng-deep ion-button {
+  --ion-color-base: var(--ion-background-color) !important;
+  --border-color: var(--ion-color-secondary);
+  --border-style: solid;
 
-  ion-icon {
-    color: var(--ion-color-secondary);           // Icon-Farbe
-    font-size: var(--rs-icon-size)
-  }
+  --border-radius: 50%;
+  --padding-start: 0;
+  --padding-end: 0;
+  width: 80px;
+  height: 80px;
+  margin: 0;
 }
 
 .accordion-icon {
@@ -39,7 +48,7 @@
 }
 
 .accordion-label {
-    font-size: var(--rs-font-size-lg);
-    font-family: var(--rs-font-heading);
-    font-weight: var(--rs-font-weight-semibold);
+  font-size: var(--rs-font-size-lg);
+  font-family: var(--rs-font-heading);
+  font-weight: var(--rs-font-weight-semibold);
 }
