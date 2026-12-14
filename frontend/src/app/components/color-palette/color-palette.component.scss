@@ -1,0 +1,69 @@
+:host {
+  display: block;
+}
+
+.color-palette {
+  // 4 Kreise pro Reihe, Kreis = halbe Spaltenbreite, mittig
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--rs-space-5);
+}
+
+.color-palette__swatch {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  justify-self: center;
+  width: 50%;
+  aspect-ratio: 1;
+  padding: 0;
+  border: var(--rs-swatch-border-width) solid var(--rs-color-border-default);
+  border-radius: var(--rs-radius-full);
+  // Fallback für Werte ohne eigenen Token
+  background: var(--rs-color-bg-surface);
+  color: var(--rs-color-bg-surface);
+  cursor: pointer;
+
+  &--light {
+    color: var(--rs-color-text-primary);
+  }
+
+  &--selected {
+    outline: var(--rs-swatch-ring-width) solid var(--ion-color-secondary);
+    outline-offset: var(--rs-swatch-ring-offset);
+  }
+}
+
+// Einfarbige Werte direkt aus den Tokens
+// Gequotet, sonst liest Sass die Namen als Farbwerte
+$solid-colors: 'black', 'white', 'grey', 'beige', 'brown', 'red', 'pink', 'orange', 'yellow', 'green', 'blue', 'purple', 'petrol', 'turquoise', 'olive';
+
+@each $color in $solid-colors {
+  .color-palette__swatch--#{$color} {
+    background: var(--rs-garment-color-#{$color});
+  }
+}
+
+.color-palette__swatch--gold {
+  background: linear-gradient(135deg, var(--rs-garment-color-gold), var(--rs-garment-color-yellow));
+}
+
+.color-palette__swatch--silver {
+  background: linear-gradient(135deg, var(--rs-garment-color-silver), var(--rs-garment-color-white));
+}
+
+.color-palette__swatch--multicolor {
+  background: conic-gradient(
+    var(--rs-garment-color-red),
+    var(--rs-garment-color-orange),
+    var(--rs-garment-color-yellow),
+    var(--rs-garment-color-green),
+    var(--rs-garment-color-blue),
+    var(--rs-garment-color-purple),
+    var(--rs-garment-color-red)
+  );
+}
+
+.color-palette__check {
+  font-size: var(--rs-icon-size);
+}
