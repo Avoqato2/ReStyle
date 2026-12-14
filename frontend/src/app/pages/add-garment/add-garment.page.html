@@ -5,6 +5,11 @@
 </ion-loading>
 
 <ion-content class="ion-padding">
+  <div class="pageTop">
+    <ion-text class="pageHeadLine">Kleidungsstück Details/ion-text>
+    <ion-text class="pageSubLine">Vervollständige die Details, um dein Styling zu erleichtern.</ion-text>
+  </div>
+
   <div class="garment-preview">
     @if (imagePreviewUrl(); as url) {
     <div class="garment-preview__frame">
@@ -21,7 +26,7 @@
     <ion-accordion-group [multiple]="true" [value]="openAccordions">
       <ion-accordion value="garmentName">
         <ion-item slot="header">
-          <ion-icon name="pricetags" class="accordion-icon"></ion-icon>
+          <ion-icon name="color-wand" class="accordion-icon"></ion-icon>
           <ion-label class="accordion-label">Name</ion-label>
         </ion-item>
         <div class="ion-padding" slot="content">

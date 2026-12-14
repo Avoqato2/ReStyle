@@ -11,6 +11,7 @@ import {
   IonAccordionGroup,
   IonLoading,
   IonIcon,
+  IonText,
 } from '@ionic/angular';
 
 import { PhotoService } from '../../services/photo.service';
@@ -30,6 +31,7 @@ import {
   layers,
   colorPalette,
   hardwareChip,
+  colorWand,
 } from 'ionicons/icons';
 
 import {
@@ -55,6 +57,7 @@ import { ActivatedRoute } from '@angular/router';
   styleUrls: ['./add-garment.page.scss'],
   standalone: true,
   imports: [
+    IonText,
     IonIcon,
     IonLoading,
     IonItem,
@@ -142,7 +145,18 @@ export class AddGarmentPage {
   colorsArray = computed(() => [...this.selectedColors()]);
 
   constructor() {
-    addIcons({ cameraReverse, pricetags, layers, shapes, leaf, pricetag, colorPalette, hardwareChip, create });
+    addIcons({
+      cameraReverse,
+      colorWand,
+      layers,
+      shapes,
+      leaf,
+      pricetag,
+      colorPalette,
+      hardwareChip,
+      create,
+      pricetags,
+    });
   }
 
   async ionViewWillEnter() {
