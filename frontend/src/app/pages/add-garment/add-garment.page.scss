@@ -20,6 +20,18 @@
   }
 }
 
+.garment-preview__change {
+  --background: var(--ion-background-color);
+  --border-radius: 50%;     // optional: runder Button
+  --padding-start: 10px;
+  --padding-end: 10px;
+
+  ion-icon {
+    color: var(--ion-color-secondary);           // Icon-Farbe
+    font-size: var(--rs-icon-size)
+  }
+}
+
 .accordion-icon {
   font-size: 24px;
   color: var(--accordion-icon-color);
