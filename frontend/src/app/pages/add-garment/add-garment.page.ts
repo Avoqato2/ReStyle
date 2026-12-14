@@ -269,10 +269,9 @@ export class AddGarmentPage {
       this.imageBlob.set(blob);
       this.imagePreviewUrl.set(URL.createObjectURL(blob));
     } catch (error) {
+      console.error('Foto konnte nicht verarbeitet werden:', error);
       if (!this.imageBlob()) {
         this.navCtrl.back();
-      } else {
-        console.log(error);
       }
     } finally {
       this.isProcessingImage.set(false);
