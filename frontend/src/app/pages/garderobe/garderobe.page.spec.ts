@@ -33,6 +33,84 @@ describe('GarderobePage', () => {
 
   it('reloads garments with applied filter', async () => {
     await component.applyFilter({ colors: ['blue'] });
+  it('loads without search term initially', async () => {
+    await component.ionViewWillEnter();
+
+    expect(garmentServiceMock.getAll).toHaveBeenLastCalledWith({ search: '' });
+  });
+
+  it('passes the search term to getAll', async () => {
+    await component.onSearchChange('jeans');
+
+    expect(garmentServiceMock.getAll).toHaveBeenLastCalledWith({ search: 'jeans' });
+  });
+
+  it('shows the no-results text for an active search', async () => {
+    component.hasGarments.set(true);
+    garmentServiceMock.getAll.mockResolvedValue([]);
+
+    await component.onSearchChange('xy');
+    fixture.detectChanges();
+
+    const el: HTMLElement = fixture.nativeElement;
+    expect(el.textContent).toContain('Keine Teile zu „xy“ gefunden.');
+    expect(el.querySelector('.emptyGarderobe')).toBeNull();
+    expect(el.querySelector('app-search-bar')).toBeTruthy();
+  });
+
+  it('shows the empty wardrobe without search bar when nothing exists', async () => {
+    garmentServiceMock.getAll.mockResolvedValue([]);
+
+    await component.ionViewWillEnter();
+    fixture.detectChanges();
+
+    const el: HTMLElement = fixture.nativeElement;
+    expect(el.querySelector('.emptyGarderobe')).toBeTruthy();
+    expect(el.querySelector('app-search-bar')).toBeNull();
+  });
+
+  it('ignores an outdated search response that arrives last', async () => {
+    let resolveOld!: (v: unknown[]) => void;
+    const garment = { id: 'g1', layer: 'top', category: 't_shirt', image_path: 'u/g1.jpg', name: 'Shirt' };
+    garmentServiceMock.getAll
+      .mockImplementationOnce(() => new Promise((r) => (resolveOld = r)))
+      .mockResolvedValueOnce([garment]);
+    component.hasGarments.set(true);
+
+    const oldSearch = component.onSearchChange('xy');
+    await component.onSearchChange('');
+    resolveOld([]);
+    await oldSearch;
+
+    expect(component.garments().map((g) => g.id)).toEqual(['g1']);
+    expect(component.hasGarments()).toBe(true);
+    expect(component.isLoading()).toBe(false);
+  });
+
+  it('keeps the list instead of the loading text while searching', () => {
+    component.hasGarments.set(true);
+    component.isLoading.set(true);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.textContent).not.toContain('Garderobe wird geladen');
+  });
+
+  it('shows the loading text on the initial load', () => {
+    component.isLoading.set(true);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.textContent).toContain('Garderobe wird geladen');
+  });
+
+  it('trims the search term', async () => {
+    await component.onSearchChange('  jeans ');
+
+    expect(component.search()).toBe('jeans');
+    expect(garmentServiceMock.getAll).toHaveBeenLastCalledWith({ search: 'jeans' });
+  });
+
+  describe('toggleFavorite', () => {
+    const garment = { id: 'g1', favorite: false } as Garment;
 
     expect(garmentServiceMock.getAll).toHaveBeenLastCalledWith({ colors: ['blue'] });
   });
