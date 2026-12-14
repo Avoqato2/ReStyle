@@ -47,7 +47,6 @@ export type GarmentWithUrl = Garment & {
     CommonModule,
     FormsModule,
     RouterLink,
-    AppHeaderComponent,
     GarmentCardComponent,
     FilterSheetComponent,
     IonTitle,
@@ -66,12 +65,14 @@ export class GarderobePage {
   garments = signal<GarmentWithUrl[]>([]);
   isLoading = signal<boolean>(false);
   search = signal('');
-  // Ob die Garderobe überhaupt Teile hat: unterscheidet „leer“ von „Suche ohne Treffer“.
+  // Ob die Garderobe überhaupt Teile hat: unterscheidet „leer“ von „Suche/Filter ohne Treffer“.
   hasGarments = signal<boolean>(false);
 
   // Zuletzt im Filter-Sheet angewendeter Filter, leer = alle Teile
   filter = signal<GarmentFilter>({});
   hasActiveFilter = computed(() => Object.keys(this.filter()).length > 0);
+  // Nur ein ungefiltertes Ergebnis zeigt, ob die Garderobe Teile hat
+  private isUnfiltered = () => !this.search() && !this.hasActiveFilter();
 
   readonly layers = GARMENT_LAYERS;
   readonly categoryLabels = CATEGORY_LABELS;
@@ -113,12 +114,12 @@ export class GarderobePage {
 
   async loadGarments() {
     const id = ++this.loadId;
-    const term = this.search();
+    const isUnfiltered = this.isUnfiltered();
     try {
       this.isLoading.set(true);
 
-      const items = await this.garmentService.getAll(this.filter());
-      const items = await this.garmentService.getAll({ search: term });
+      // Suche und Filter kombiniert (UND)
+      const items = await this.garmentService.getAll({ ...this.filter(), search: this.search() });
       const paths = items.map((g) => g.image_path).filter(Boolean);
       const urls = await this.garmentService.getImageUrls(paths);
       if (id !== this.loadId) {
@@ -131,7 +132,7 @@ export class GarderobePage {
       }));
 
       this.garments.set(itemsWithUrls);
-      if (!term.trim()) {
+      if (isUnfiltered) {
         this.hasGarments.set(items.length > 0);
       }
     } catch (error) {
@@ -145,6 +146,9 @@ export class GarderobePage {
 
   async applyFilter(filter: GarmentFilter) {
     this.filter.set(filter);
+    await this.loadGarments();
+  }
+
   async onSearchChange(term: string) {
     this.search.set(term.trim());
     await this.loadGarments();
@@ -155,7 +159,7 @@ export class GarderobePage {
       const deleteOutfits = false;
       await this.garmentService.delete(garmentId, { deleteOutfits });
       this.garments.update((list) => list.filter((g) => g.id !== garmentId));
-      if (!this.search().trim()) {
+      if (this.isUnfiltered()) {
         this.hasGarments.set(this.garments().length > 0);
       }
     } catch (error) {

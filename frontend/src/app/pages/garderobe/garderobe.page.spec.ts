@@ -7,7 +7,7 @@ import { GarmentService, type Garment } from '../../supabase/services/garment.se
 describe('GarderobePage', () => {
   let component: GarderobePage;
   let fixture: ComponentFixture<GarderobePage>;
-  let garmentServiceMock: Record<'getAll' | 'getImageUrls' | 'delete', ReturnType<typeof vi.fn>>;
+  let garmentServiceMock: Record<'getAll' | 'getImageUrls' | 'delete' | 'setFavorite', ReturnType<typeof vi.fn>>;
 
   beforeEach(async () => {
     garmentServiceMock = {
@@ -33,6 +33,29 @@ describe('GarderobePage', () => {
 
   it('reloads garments with applied filter', async () => {
     await component.applyFilter({ colors: ['blue'] });
+
+    expect(garmentServiceMock.getAll).toHaveBeenLastCalledWith({ colors: ['blue'], search: '' });
+  });
+
+  it('combines search and filter', async () => {
+    await component.applyFilter({ colors: ['blue'] });
+    await component.onSearchChange('jeans');
+
+    expect(garmentServiceMock.getAll).toHaveBeenLastCalledWith({ colors: ['blue'], search: 'jeans' });
+  });
+
+  it('keeps hasGarments when filter and search match nothing', async () => {
+    component.hasGarments.set(true);
+    garmentServiceMock.getAll.mockResolvedValue([]);
+
+    await component.applyFilter({ favorite: true });
+    await component.onSearchChange('xy');
+    fixture.detectChanges();
+
+    expect(component.hasGarments()).toBe(true);
+    expect(fixture.nativeElement.textContent).toContain('Keine Teile zu „xy“ mit deinen Filtern gefunden.');
+  });
+
   it('loads without search term initially', async () => {
     await component.ionViewWillEnter();
 
@@ -109,17 +132,36 @@ describe('GarderobePage', () => {
     expect(garmentServiceMock.getAll).toHaveBeenLastCalledWith({ search: 'jeans' });
   });
 
-  describe('toggleFavorite', () => {
-    const garment = { id: 'g1', favorite: false } as Garment;
-
-    expect(garmentServiceMock.getAll).toHaveBeenLastCalledWith({ colors: ['blue'] });
-  });
-
   it('shows filter hint instead of empty wardrobe when filter matches nothing', async () => {
+    component.hasGarments.set(true);
     await component.applyFilter({ favorite: true });
     fixture.detectChanges();
 
     expect(fixture.nativeElement.textContent).toContain('Keine Teile passen zu deinen Filtern');
     expect(fixture.nativeElement.textContent).not.toContain('Meine Garderobe ist noch leer');
+  });
+
+  describe('toggleFavorite', () => {
+    const garment = { id: 'g1', favorite: false } as Garment;
+
+    beforeEach(() => {
+      component.garments.set([garment]);
+    });
+
+    it('schaltet Favorit um und ruft setFavorite', async () => {
+      await component.toggleFavorite(garment);
+
+      expect(garmentServiceMock.setFavorite).toHaveBeenCalledWith('g1', true);
+      expect(component.garments()[0].favorite).toBe(true);
+    });
+
+    it('setzt bei Fehler auf den alten Wert zurück', async () => {
+      garmentServiceMock.setFavorite.mockRejectedValueOnce(new Error('fail'));
+      vi.spyOn(console, 'error').mockImplementation(() => undefined);
+
+      await component.toggleFavorite(garment);
+
+      expect(component.garments()[0].favorite).toBe(false);
+    });
   });
 });

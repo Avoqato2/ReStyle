@@ -15,9 +15,7 @@
   <!-- Ladetext nur beim ersten Laden, sonst bleibt die Liste bei der Suche stehen (kein Flackern) -->
   @if (isLoading() && !hasGarments()) {
   <p>Garderobe wird geladen...</p>
-  } @else if (garments().length === 0 && hasActiveFilter()) {
-  <ion-text class="garderobeHint">Keine Teile passen zu deinen Filtern.</ion-text>
-  } @else if (garments().length === 0) {
+  } @else if (!hasGarments()) {
   <div class="emptyGarderobe">
     <ion-title class="garderobeEmpty">Meine Garderobe ist noch leer.</ion-title>
     <ion-text class="garderobeHint">Füge erste Kleidungsstücke hinzu und gestalte deine persönliche Garderobe.
@@ -30,7 +28,15 @@
     </div>
   </div>
   } @else if (garments().length === 0) {
-  <ion-text class="noResults">Keine Teile zu „{{ search() }}“ gefunden.</ion-text>
+  <ion-text class="noResults">
+    @if (search() && hasActiveFilter()) {
+    Keine Teile zu „{{ search() }}“ mit deinen Filtern gefunden.
+    } @else if (search()) {
+    Keine Teile zu „{{ search() }}“ gefunden.
+    } @else {
+    Keine Teile passen zu deinen Filtern.
+    }
+  </ion-text>
   } @else {
   <ion-accordion-group [multiple]="true" [value]="openAccordions">
     @for (layer of layers; track layer.value) {
