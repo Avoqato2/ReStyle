@@ -6,6 +6,15 @@
         <h1 class="confirmation-mail-title">Prüfe dein E-Mail-Postfach</h1>
         <p>Keine E-Mail erhalten? Prüfe auch deinen Spam-Ordner.</p>
       </header>
+
+      @if (toastVisible) {
+      <p class="auth-error" role="alert">
+        {{ toastMessage }}
+      </p>
+      }
+      <app-button (click)="resend()" [disabled]="!email || isSending">
+        {{ isSending ? 'Wird gesendet...' : 'Mail erneut senden' }}
+      </app-button>
       <app-button routerLink="/login" routerDirection="root">Zurück zum Login</app-button>
     </section>
   </main>
