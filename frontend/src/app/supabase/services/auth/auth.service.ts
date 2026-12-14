@@ -311,17 +311,24 @@ export class AuthService {
 
   // Sendet die Bestätigungsmail erneut. `signupResend` startet bei Erfolg und bei
   // `rate_limited` den Countdown für diese Adresse (FR-015, research R8).
-  resendConfirmation(email: string): Promise<AuthResult> {
-    return this.once('resendConfirmation', async () => {
-      const result = await this.call(() =>
-        this.supabase.auth.resend({ type: 'signup', email: email.trim(), options: { emailRedirectTo: callbackUrl('signup') } }),
-      );
-      if (result.ok || result.error.code === 'rate_limited') {
-        this._signupResend.set(nextResend(email));
-      }
-      return result;
-    });
-  }
+  resendConfirmation(email: string, captchaToken: string): Promise<AuthResult> {
+  return this.once('resendConfirmation', async () => {
+    const result = await this.call(() =>
+      this.supabase.auth.resend({
+        type: 'signup',
+        email: email.trim(),
+        options: {
+          emailRedirectTo: callbackUrl('signup'),
+          captchaToken,
+        },
+      }),
+    );
+    if (result.ok || result.error.code === 'rate_limited') {
+      this._signupResend.set(nextResend(email));
+    }
+    return result;
+  });
+}
 
   // Fordert einen Reset-Link an. Unbekannte Adressen und alle anderen Fehler außer
   // Netzwerk und Rate-Limit liefern Erfolg, damit nichts über Accounts verraten wird (FR-011).
