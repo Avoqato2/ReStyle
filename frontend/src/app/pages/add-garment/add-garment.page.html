@@ -1,14 +1,19 @@
-<app-header></app-header>
+<app-header />
+
+<ion-loading [isOpen]="isProcessingImage()" message="Bild in bearbeitung..." spinner="crescent"
+  [backdropDismiss]="false">
+</ion-loading>
 
 <ion-content class="ion-padding">
   <div class="garment-preview">
-    @if (isProcessingImage()) {
-      <div class="garment-preview__loading">
-        <p>Hintergrund wird entfernt...</p>
-      </div>
-    } @else if (imagePreviewUrl(); as url) {
+    @if (imagePreviewUrl(); as url) {
+    <div class="garment-preview__frame">
       <img [src]="url" alt="Vorschau Kleidungsstück" class="garment-preview__image" />
-      <app-button type="button" variant="secondary" (click)="pickImage()"> Foto ändern </app-button>
+      <app-button type="button" variant="secondary" (click)="pickImage()" class="garment-preview__change"
+        aria-label="Foto ändern">
+        <ion-icon name="camera-reverse"></ion-icon>
+      </app-button>
+    </div>
     }
   </div>
 
@@ -16,7 +21,8 @@
     <ion-accordion-group [multiple]="true" [value]="openAccordions">
       <ion-accordion value="garmentName">
         <ion-item slot="header">
-          <ion-label>Name</ion-label>
+          <ion-icon name="pricetags" class="accordion-icon"></ion-icon>
+          <ion-label class="accordion-label">Name</ion-label>
         </ion-item>
         <div class="ion-padding" slot="content">
           <app-input label="" name="name" [ngModel]="effectiveName()" (ngModelChange)="onNameInput($event)"></app-input>
@@ -25,55 +31,53 @@
 
       <ion-accordion value="Layer">
         <ion-item slot="header">
-          <ion-label>Layer *</ion-label>
+          <ion-icon name="layers" class="accordion-icon"></ion-icon>
+          <ion-label class="accordion-label">Layer *</ion-label>
         </ion-item>
         <div class="ion-padding" slot="content">
           @for (layer of layers; track layer.value) {
-            <app-button
-              type="button"
-              (click)="toggleLayer(layer.value)"
-              [variant]="selectedLayer() === layer.value ? 'secondary' : 'primary'">
-              {{ layer.label }}
-            </app-button>
+          <app-button type="button" (click)="toggleLayer(layer.value)"
+            [variant]="selectedLayer() === layer.value ? 'secondary' : 'primary'">
+            {{ layer.label }}
+          </app-button>
           }
         </div>
       </ion-accordion>
 
       <ion-accordion value="Kategorie">
         <ion-item slot="header">
-          <ion-label>Kategorie *</ion-label>
+          <ion-icon name="shapes" class="accordion-icon"></ion-icon>
+          <ion-label class="accordion-label">Kategorie *</ion-label>
         </ion-item>
         <div class="ion-padding" slot="content">
           @for (category of filteredCategories(); track category.value) {
-            <app-button
-              type="button"
-              (click)="toggleCategory(category.value)"
-              [variant]="selectedCategory() === category.value ? 'secondary' : 'primary'">
-              {{ category.label }}
-            </app-button>
+          <app-button type="button" (click)="toggleCategory(category.value)"
+            [variant]="selectedCategory() === category.value ? 'secondary' : 'primary'">
+            {{ category.label }}
+          </app-button>
           }
         </div>
       </ion-accordion>
 
       <ion-accordion value="Saison">
         <ion-item slot="header">
-          <ion-label>Saison *</ion-label>
+          <ion-icon name="leaf" class="accordion-icon"></ion-icon>
+          <ion-label class="accordion-label">Saison *</ion-label>
         </ion-item>
         <div class="ion-padding" slot="content">
           @for (season of seasons; track season.value) {
-            <app-button
-              type="button"
-              (click)="toggleSeason(season.value)"
-              [variant]="selectedSeasons().has(season.value) ? 'secondary' : 'primary'">
-              {{ season.label }}
-            </app-button>
+          <app-button type="button" (click)="toggleSeason(season.value)"
+            [variant]="selectedSeasons().has(season.value) ? 'secondary' : 'primary'">
+            {{ season.label }}
+          </app-button>
           }
         </div>
       </ion-accordion>
 
       <ion-accordion value="Marke">
         <ion-item slot="header">
-          <ion-label>Marke</ion-label>
+          <ion-icon name="pricetag" class="accordion-icon"></ion-icon>
+          <ion-label class="accordion-label">Marke</ion-label>
         </ion-item>
         <div class="ion-padding" slot="content">
           <app-input label="" name="brand" [ngModel]="brand()" (ngModelChange)="brand.set($event)"></app-input>
@@ -82,47 +86,41 @@
 
       <ion-accordion value="Farbpalette">
         <ion-item slot="header">
-          <ion-label>Farbpalette *</ion-label>
+          <ion-icon name="color-palette" class="accordion-icon"></ion-icon>
+          <ion-label class="accordion-label">Farbpalette *</ion-label>
         </ion-item>
         <div class="ion-padding" slot="content">
           @for (color of colors; track color.value) {
-            <app-button
-              type="button"
-              (click)="toggleColor(color.value)"
-              [variant]="selectedColors().has(color.value) ? 'secondary' : 'primary'">
-              {{ color.label }}
-            </app-button>
+          <app-button type="button" (click)="toggleColor(color.value)"
+            [variant]="selectedColors().has(color.value) ? 'secondary' : 'primary'">
+            {{ color.label }}
+          </app-button>
           }
         </div>
       </ion-accordion>
 
       <ion-accordion value="Material">
         <ion-item slot="header">
-          <ion-label>Material</ion-label>
+          <ion-icon name="hardware-chip" class="accordion-icon"></ion-icon>
+          <ion-label class="accordion-label">Material</ion-label>
         </ion-item>
         <div class="ion-padding" slot="content">
           @for (material of materials; track material.value) {
-            <app-button
-              type="button"
-              (click)="toggleMaterial(material.value)"
-              [variant]="selectedMaterial() === material.value ? 'secondary' : 'primary'">
-              {{ material.label }}
-            </app-button>
+          <app-button type="button" (click)="toggleMaterial(material.value)"
+            [variant]="selectedMaterial() === material.value ? 'secondary' : 'primary'">
+            {{ material.label }}
+          </app-button>
           }
         </div>
       </ion-accordion>
 
       <ion-accordion value="Notizen">
         <ion-item slot="header">
-          <ion-label>Notizen</ion-label>
+          <ion-icon name="create" class="accordion-icon"></ion-icon>
+          <ion-label class="accordion-label">Notizen</ion-label>
         </ion-item>
         <div class="ion-padding" slot="content">
-          <ion-textarea
-            label="Notiz"
-            labelPlacement="stacked"
-            name="notes"
-            maxlength="1000"
-            [ngModel]="notes()"
+          <ion-textarea label="Notiz" labelPlacement="stacked" name="notes" maxlength="1000" [ngModel]="notes()"
             (ngModelChange)="notes.set($event)">
           </ion-textarea>
         </div>
