@@ -110,6 +110,8 @@ describe('GarderobePage', () => {
 
     expect(component.search()).toBe('jeans');
     expect(garmentServiceMock.getAll).toHaveBeenLastCalledWith({ search: 'jeans' });
+  });
+
   describe('toggleFavorite', () => {
     const garment = { id: 'g1', favorite: false } as Garment;
 
