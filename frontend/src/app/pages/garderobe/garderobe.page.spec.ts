@@ -110,6 +110,34 @@ describe('GarderobePage', () => {
     expect(component.isLoading()).toBe(false);
   });
 
+  // ion-accordion übernimmt den offenen Zustand der Gruppe nur beim ersten Laden der Gruppe:
+  // neu erzeugte Accordions blieben nach dem Zurücksetzen der Suche zugeklappt.
+  it('keeps layer accordions in the DOM when a search hides them', async () => {
+    const top = { id: 't1', layer: 'top', category: 't_shirt', image_path: 'u/t1.jpg', name: 'Shirt' };
+    const bottom = { id: 'b1', layer: 'bottom', category: 'jeans', image_path: 'u/b1.jpg', name: 'Jeans' };
+    const accordion = (layer: string) =>
+      Array.from(fixture.nativeElement.querySelectorAll('ion-accordion')).find(
+        (a) => (a as { value?: string }).value === layer,
+      );
+
+    garmentServiceMock.getAll.mockResolvedValue([top, bottom]);
+    await component.ionViewWillEnter();
+    fixture.detectChanges();
+    const bottomBefore = accordion('bottom');
+    expect(bottomBefore).toBeTruthy();
+
+    garmentServiceMock.getAll.mockResolvedValue([top]);
+    await component.onSearchChange('shirt');
+    fixture.detectChanges();
+    expect((accordion('bottom') as HTMLElement).classList).toContain('ion-hide');
+
+    garmentServiceMock.getAll.mockResolvedValue([top, bottom]);
+    await component.onSearchChange('');
+    fixture.detectChanges();
+
+    expect(accordion('bottom')).toBe(bottomBefore);
+  });
+
   it('keeps the list instead of the loading text while searching', () => {
     component.hasGarments.set(true);
     component.isLoading.set(true);
