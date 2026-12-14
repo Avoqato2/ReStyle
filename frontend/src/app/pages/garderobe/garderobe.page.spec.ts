@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { GarderobePage } from './garderobe.page';
-import { GarmentService } from '../../supabase/services/garment.service';
+import { GarmentService, type Garment } from '../../supabase/services/garment.service';
 
 describe('GarderobePage', () => {
   let component: GarderobePage;
@@ -14,6 +14,7 @@ describe('GarderobePage', () => {
       getAll: vi.fn().mockResolvedValue([]),
       getImageUrls: vi.fn().mockResolvedValue({}),
       delete: vi.fn().mockResolvedValue(undefined),
+      setFavorite: vi.fn().mockResolvedValue(undefined),
     };
 
     await TestBed.configureTestingModule({

@@ -1,11 +1,23 @@
 import { Injectable, inject } from '@angular/core';
 
 import { SUPABASE_CLIENT } from '../supabase.client';
-import type { Tables, TablesInsert, TablesUpdate } from '../supabase.types';
+import type { Enums, Tables, TablesInsert, TablesUpdate } from '../supabase.types';
+import { namePattern } from './search';
 
 // Dieser Typ beschreibt ein Outfit, wie es aus der Datenbank gelesen wird.
 // is_complete ist ein berechnetes Feld und kommt mit select('*') nicht mit.
-type Outfit = Omit<Tables<'outfits'>, 'is_complete'>;
+export type Outfit = Omit<Tables<'outfits'>, 'is_complete'>;
+
+// Outfit inkl. berechnetem Status. Die Types führen is_complete als nullable, die Funktion liefert nie null.
+export type OutfitWithStatus = Outfit & { is_complete: boolean };
+
+// Filter für getAll. Leere Arrays, favorite false und leerer Suchtext filtern nicht, ohne status = alle.
+export type OutfitFilter = {
+  seasons?: Enums<'garment_season'>[];
+  status?: 'complete' | 'incomplete';
+  favorite?: boolean;
+  search?: string;
+};
 
 // Dieser Typ beschreibt eine Kleidungsstück-Zuordnung innerhalb eines Outfits.
 export type OutfitItem = Tables<'outfit_items'>;
@@ -29,18 +41,33 @@ export class OutfitService {
   // Auch die Outfit-Abfragen verwenden denselben zentralen Client.
   private readonly supabase = inject(SUPABASE_CLIENT);
 
-  // Lädt alle Outfits des aktuell berechtigten Benutzers.
-  async getAll(): Promise<Outfit[]> {
-    const response = await this.supabase.from('outfits')
-      .select('*')
-      .order('favorite', {ascending: false})
-      .order('created_at',{ascending: false});
+  // Lädt die Outfits des aktuell berechtigten Benutzers inkl. is_complete, optional gefiltert (SCRUM-174).
+  // Verschiedene Filter: UND. Mehrere Saisons: ODER.
+  async getAll(filter: OutfitFilter = {}): Promise<OutfitWithStatus[]> {
+    let query = this.supabase.from('outfits').select('*, is_complete');
+
+    if (filter.seasons?.length) {
+      query = query.in('season', filter.seasons);
+    }
+    if (filter.status) {
+      query = query.eq('is_complete', filter.status === 'complete');
+    }
+    // Nur true filtert: ein UI-Default false soll keine Favoriten ausblenden.
+    if (filter.favorite) {
+      query = query.eq('favorite', true);
+    }
+    const pattern = namePattern(filter.search);
+    if (pattern) {
+      query = query.ilike('name', pattern);
+    }
+
+    const response = await query.order('favorite', { ascending: false }).order('created_at', { ascending: false });
 
     if (response.error) {
       throw response.error;
     }
 
-    return response.data;
+    return response.data as OutfitWithStatus[];
   }
 
   // Lädt ein einzelnes Outfit über seine ID.
