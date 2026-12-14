@@ -28,17 +28,26 @@
                 aria-hidden="true"></ion-icon>
               <ion-text class="filter-sheet__section-title">{{ section.title }}</ion-text>
             </ion-item>
-            <div slot="content" class="filter-sheet__chips">
-              @for (option of section.options; track option.value) {
-                <app-chip
-                  variant="secondary"
-                  [selected]="isSelected(section, option.value)"
-                  [disabled]="!section.key"
-                  (selectedChange)="toggle(section, option.value)">
-                  {{ option.label }}
-                </app-chip>
-              }
-            </div>
+            @if (section.display === 'swatches') {
+              <app-color-palette
+                slot="content"
+                class="filter-sheet__palette"
+                [options]="section.options"
+                [selected]="selectedValues(section)"
+                (selectedChange)="setValues(section, $event)" />
+            } @else {
+              <div slot="content" class="filter-sheet__chips">
+                @for (option of section.options; track option.value) {
+                  <app-chip
+                    variant="secondary"
+                    [selected]="isSelected(section, option.value)"
+                    [disabled]="!section.key"
+                    (selectedChange)="toggle(section, option.value)">
+                    {{ option.label }}
+                  </app-chip>
+                }
+              </div>
+            }
           </ion-accordion>
         }
       </ion-accordion-group>

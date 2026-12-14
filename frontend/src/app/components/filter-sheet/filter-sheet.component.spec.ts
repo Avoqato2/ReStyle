@@ -32,8 +32,11 @@ describe('FilterSheetComponent', () => {
     expect(modal.breakpoints).toEqual([0, 0.5, 1]);
   });
 
-  it('renders a chip for every option', () => {
-    const optionCount = fixture.componentInstance.sections().reduce((sum, s) => sum + s.options.length, 0);
+  it('renders a chip for every non-palette option', () => {
+    const optionCount = fixture.componentInstance
+      .sections()
+      .filter((s) => s.display !== 'swatches')
+      .reduce((sum, s) => sum + s.options.length, 0);
 
     expect(fixture.nativeElement.querySelectorAll('app-chip')).toHaveLength(optionCount);
   });
@@ -45,6 +48,15 @@ describe('FilterSheetComponent', () => {
 
   it('shows garment sections by default', () => {
     expect(sectionTitles()).toEqual(['Kategorien', 'Favoriten', 'Farbe', 'Saison']);
+  });
+
+  it('renders the color section as palette', () => {
+    const colorSection = Array.from(
+      fixture.nativeElement.querySelectorAll('ion-accordion') as NodeListOf<HTMLElement>,
+    ).find((el) => el.querySelector('.filter-sheet__section-title')?.textContent?.trim() === 'Farbe')!;
+
+    expect(colorSection.querySelector('app-color-palette')).not.toBeNull();
+    expect(colorSection.querySelector('app-chip')).toBeNull();
   });
 
   it('shows outfit sections for type outfit', () => {
@@ -65,6 +77,30 @@ describe('FilterSheetComponent', () => {
       cmp.applied.subscribe((f) => emitted.push(f));
       // dismiss braucht ein präsentiertes Modal, im Test nur abfangen
       fixture.nativeElement.querySelector('ion-modal').dismiss = vi.fn().mockResolvedValue(true);
+    });
+
+    it('palette selection lands in colors filter', () => {
+      cmp.setValues(section('Farbe'), ['blue', 'red']);
+      cmp.apply();
+
+      expect(emitted.at(-1)).toEqual({ colors: ['blue', 'red'] });
+    });
+
+    it('palette shows draft colors', () => {
+      cmp.setValues(section('Farbe'), ['blue']);
+
+      expect(cmp.selectedValues(section('Farbe'))).toEqual(['blue']);
+
+      cmp.discardDraft();
+
+      expect(cmp.selectedValues(section('Farbe'))).toEqual([]);
+    });
+
+    it('reset clears palette selection', () => {
+      cmp.setValues(section('Farbe'), ['blue']);
+      cmp.reset();
+
+      expect(cmp.selectedValues(section('Farbe'))).toEqual([]);
     });
 
     it('emits garment filter on apply', () => {

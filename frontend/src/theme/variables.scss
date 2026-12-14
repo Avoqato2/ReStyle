@@ -92,6 +92,29 @@
   --rs-letter-spacing-button: 0.02em;
   --rs-letter-spacing-body: -0.025em;
 
+  /* --- ReStyle: Kleidungsfarben (Farbpalette) ---
+     Darstellung der Enum-Werte garment_color, VORSCHLAG – nicht aus Figma. */
+  --rs-garment-color-black: #1a1a1a;
+  --rs-garment-color-white: #ffffff;
+  --rs-garment-color-grey: #9e9e9e;
+  --rs-garment-color-beige: #e8d9c0;
+  --rs-garment-color-brown: #7b4a2c;
+  --rs-garment-color-red: #d32f2f;
+  --rs-garment-color-pink: #f4a7c0;
+  --rs-garment-color-orange: #f57c00;
+  --rs-garment-color-yellow: #fbd635;
+  --rs-garment-color-green: #388e3c;
+  --rs-garment-color-blue: #1e63c4;
+  --rs-garment-color-purple: #7b3fa0;
+  --rs-garment-color-gold: #d4af37;
+  --rs-garment-color-silver: #c0c0c0;
+  --rs-garment-color-petrol: #1f5f6b;
+  --rs-garment-color-turquoise: #30c5c0;
+  --rs-garment-color-olive: #7a7a33;
+  --rs-swatch-border-width: 1px;
+  --rs-swatch-ring-width: 2px;
+  --rs-swatch-ring-offset: 2px;
+
   /* --- ReStyle: Spacing ---
      4/8/12/20 aus Figma; 16/24/32/48 VORSCHLAG – nicht aus Figma. */
   --rs-space-1: 4px;

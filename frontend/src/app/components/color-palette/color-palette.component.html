@@ -1,0 +1,16 @@
+<div class="color-palette">
+  @for (option of options(); track option.value) {
+    <button
+      type="button"
+      class="color-palette__swatch color-palette__swatch--{{ option.value }}"
+      [class.color-palette__swatch--selected]="isSelected(option.value)"
+      [class.color-palette__swatch--light]="isLight(option.value)"
+      [attr.aria-label]="option.label"
+      [attr.aria-pressed]="isSelected(option.value)"
+      (click)="toggle(option.value)">
+      @if (isSelected(option.value)) {
+        <ion-icon name="checkmark" class="color-palette__check" aria-hidden="true"></ion-icon>
+      }
+    </button>
+  }
+</div>

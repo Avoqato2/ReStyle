@@ -4,7 +4,14 @@ import type { FilterKey } from './garment-filter';
 export type ChipOption = { value: string; label: string };
 // icon = Ionicons-Name, muss in addIcons (filter-sheet.component.ts) registriert sein.
 // Ohne key: Platzhalter, Chips deaktiviert und ohne Filterwirkung.
-export type FilterSection = { title: string; icon: string; key?: FilterKey; options: ChipOption[] };
+// display: 'swatches' zeigt Farbkreise statt Chips (Default 'chips').
+export type FilterSection = {
+  title: string;
+  icon: string;
+  key?: FilterKey;
+  display?: 'chips' | 'swatches';
+  options: ChipOption[];
+};
 
 const SEASON_SECTION: FilterSection = {
   title: 'Saison',
@@ -29,7 +36,7 @@ const FAVORITE_SECTION: FilterSection = {
 export const GARMENT_SECTIONS: FilterSection[] = [
   { title: 'Kategorien', icon: 'shapes', key: 'categories', options: GARMENT_CATEGORIES },
   FAVORITE_SECTION,
-  { title: 'Farbe', icon: 'color-palette', key: 'colors', options: GARMENT_COLORS },
+  { title: 'Farbe', icon: 'color-palette', key: 'colors', display: 'swatches', options: GARMENT_COLORS },
   SEASON_SECTION,
 ];
 

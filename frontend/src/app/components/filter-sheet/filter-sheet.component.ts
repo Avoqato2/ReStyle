@@ -14,6 +14,7 @@ import { colorPalette, heart, leaf, options, shapes } from 'ionicons/icons';
 
 import { AppButtonComponent } from '../app-button/app-button.component';
 import { AppChipComponent } from '../app-chip/app-chip.component';
+import { ColorPaletteComponent } from '../color-palette/color-palette.component';
 import type { GarmentFilter } from '../../supabase/services/garment.service';
 import { type FilterSection, GARMENT_SECTIONS, OUTFIT_SECTIONS } from '../../filters/filter-sections';
 import { type FilterSelection, toGarmentFilter } from '../../filters/garment-filter';
@@ -34,6 +35,7 @@ export type FilterSheetType = 'garment' | 'outfit';
     IonAccordion,
     AppChipComponent,
     AppButtonComponent,
+    ColorPaletteComponent,
   ],
   templateUrl: './filter-sheet.component.html',
   styleUrls: ['./filter-sheet.component.scss'],
@@ -60,6 +62,17 @@ export class FilterSheetComponent {
 
   isSelected(section: FilterSection, value: string): boolean {
     return !!section.key && (this.draft()[section.key]?.includes(value) ?? false);
+  }
+
+  selectedValues(section: FilterSection): string[] {
+    return section.key ? (this.draft()[section.key] ?? []) : [];
+  }
+
+  setValues(section: FilterSection, values: string[]): void {
+    const key = section.key;
+    if (!key) return;
+
+    this.draft.update((selection) => ({ ...selection, [key]: values }));
   }
 
   toggle(section: FilterSection, value: string): void {

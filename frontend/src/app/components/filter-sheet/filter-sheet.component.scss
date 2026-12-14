@@ -80,6 +80,13 @@
   padding-top: var(--rs-space-2);
 }
 
+.filter-sheet__palette {
+  padding-top: var(--rs-space-2);
+  // Platz für den Auswahl-Ring außerhalb der Kreise
+  padding-inline: var(--rs-space-1);
+  padding-bottom: var(--rs-space-1);
+}
+
 .filter-sheet__footer {
   padding: var(--rs-space-4);
   background: var(--rs-color-bg-canvas);
