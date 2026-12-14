@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { GarderobePage } from './garderobe.page';
-import { GarmentService } from '../../supabase/services/garment.service';
+import { GarmentService, type Garment } from '../../supabase/services/garment.service';
 
 describe('GarderobePage', () => {
   let component: GarderobePage;
@@ -11,6 +11,7 @@ describe('GarderobePage', () => {
     getAll: ReturnType<typeof vi.fn>;
     getImageUrls: ReturnType<typeof vi.fn>;
     delete: ReturnType<typeof vi.fn>;
+    setFavorite: ReturnType<typeof vi.fn>;
   };
 
   beforeEach(async () => {
@@ -18,6 +19,7 @@ describe('GarderobePage', () => {
       getAll: vi.fn().mockResolvedValue([]),
       getImageUrls: vi.fn().mockResolvedValue({}),
       delete: vi.fn().mockResolvedValue(undefined),
+      setFavorite: vi.fn().mockResolvedValue(undefined),
     };
 
     await TestBed.configureTestingModule({
@@ -108,5 +110,27 @@ describe('GarderobePage', () => {
 
     expect(component.search()).toBe('jeans');
     expect(garmentServiceMock.getAll).toHaveBeenLastCalledWith({ search: 'jeans' });
+  describe('toggleFavorite', () => {
+    const garment = { id: 'g1', favorite: false } as Garment;
+
+    beforeEach(() => {
+      component.garments.set([garment]);
+    });
+
+    it('schaltet Favorit um und ruft setFavorite', async () => {
+      await component.toggleFavorite(garment);
+
+      expect(garmentServiceMock.setFavorite).toHaveBeenCalledWith('g1', true);
+      expect(component.garments()[0].favorite).toBe(true);
+    });
+
+    it('setzt bei Fehler auf den alten Wert zurück', async () => {
+      garmentServiceMock.setFavorite.mockRejectedValueOnce(new Error('fail'));
+      vi.spyOn(console, 'error').mockImplementation(() => undefined);
+
+      await component.toggleFavorite(garment);
+
+      expect(component.garments()[0].favorite).toBe(false);
+    });
   });
 });

@@ -26,6 +26,37 @@ img {
   border-radius: 8px;
 }
 
+.garmentImage {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.placeholder {
+  box-sizing: border-box;
+  width: 70px;
+  height: 87px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--rs-space-3);
+  background: var(--rs-color-bg-subtle);
+  border-radius: var(--rs-radius-md);
+}
+
+.placeholder img {
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+}
+
+.garmentImage .favoriteIcon {
+  position: absolute;
+  top: var(--rs-space-1);
+  right: var(--rs-space-1);
+  color: var(--rs-color-brand-coral);
+  font-size: var(--rs-icon-size);
+}
+
 .garmentLabels {
   margin-left: var(--rs-space-3);
   display: flex;
