@@ -118,6 +118,14 @@ enabled = true
 # The maximum file size allowed (e.g. "5MB", "500KB").
 file_size_limit = "50MiB"
 
+# Lokaler Seed: lädt die Bilder aus seed-storage/garments/{user_id}/ in den Bucket
+# (Werte wie in der Migration). Nur lokal, db push betrifft das nicht.
+[storage.buckets.garments]
+public = false
+file_size_limit = "5MiB"
+allowed_mime_types = ["image/jpeg", "image/png", "image/webp"]
+objects_path = "./seed-storage/garments"
+
 # Uncomment to configure local storage buckets
 # [storage.buckets.images]
 # public = false
