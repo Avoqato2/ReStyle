@@ -3,12 +3,22 @@
     <div class="titleAndButtons">
       <ion-text class="pageHeadLine">Meine Looks</ion-text>
       <div class="buttonContainer">
-        <ion-icon name="add-circle"></ion-icon>
+        <ion-icon routerLink="/tabs/styling" name="add-circle"></ion-icon>
         <ion-icon id="open-filter" name="options"></ion-icon>
       </div>
     </div>
     <ion-text class="pageSubLine">Meine gespeicherten Looks im Überblick</ion-text>
   </div>
+  @if (isLoading() && outfits().length === 0) {
+  <div class="looksState">
+    <ion-spinner name="crescent"></ion-spinner>
+  </div>
+  }@else if (loadError(); as error) {
+  <div class="looksState" role="alert">
+    <ion-text>{{ error }}</ion-text>
+    <ion-fab-button (click)="loadOutfits()">Erneut versuchen</ion-fab-button>
+  </div>
+  } @else if (outfits().length === 0) {
   <div class="emptyLooks">
     <ion-title class="looksEmpty">Noch keine Looks vorhanden.</ion-title>
     <ion-text class="looksHint">Erstelle deinen ersten Look und speichere deine Lieblingskombination.</ion-text>
@@ -19,4 +29,28 @@
       </ion-fab-button>
     </div>
   </div>
+  } @else {
+  <ion-list class="looksList">
+    @for (outfit of outfits(); track outfit.id) {
+    <ion-item>
+      <div class="lookPreview" slot="start">
+        @for (item of outfit.outfit_items; track item.garment?.id) {
+        @if (imageUrl(item.garment?.image_path ?? null); as url) {
+        <img [src]="url" [alt]="item.layer" loading="lazy" />
+        }
+        }
+      </div>
+      <ion-label>
+        <h2>{{ outfit.name }}</h2>
+      </ion-label>
+      @if (!outfit.is_complete) {
+      <ion-badge slot="end" color="warning">Unvollständig</ion-badge>
+      }
+      @if (outfit.favorite) {
+      <ion-icon slot="end" name="heart" color="danger" aria-label="Favorit"></ion-icon>
+      }
+    </ion-item>
+    }
+  </ion-list>
+  }
 </ion-content>
