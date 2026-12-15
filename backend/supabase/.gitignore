@@ -2,6 +2,12 @@
 .branches
 .temp
 
+# Seed-Bilder (Vecteezy Free License, Weitergabe verboten): jede Person lädt sie selbst herunter.
+# placeholder.png bleibt im Repo, sonst bricht db reset ohne Bilder-Ordner ab.
+seed-storage/**
+!seed-storage/garments/
+!seed-storage/garments/placeholder.png
+
 # dotenvx
 .env.keys
 .env.local
