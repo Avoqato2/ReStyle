@@ -22,7 +22,7 @@ import { CATEGORY_LABELS, GARMENT_LAYERS, GarmentLayer, LAYER_LABELS } from '../
 import { GarmentCardComponent } from '../../components/garment-card/garment-card.component';
 import { FilterSheetComponent } from '../../components/filter-sheet/filter-sheet.component';
 import { SearchBarComponent } from '../../components/search-bar/search-bar.component';
-import { optionsOutline, addCircle, addCircleOutline } from 'ionicons/icons';
+import { options, optionsOutline, addCircle, addCircleOutline } from 'ionicons/icons';
 
 export type GarmentWithUrl = Garment & {
   imageUrl?: string;
