@@ -1,7 +1,8 @@
-import { Injectable, inject } from '@angular/core';
+import { Injectable, inject, signal } from '@angular/core';
 
 import { SUPABASE_CLIENT } from '../supabase.client';
 import type { Tables, TablesUpdate } from '../supabase.types';
+import { AuthService } from './auth/auth.service';
 
 type Profile = Tables<'profiles'>;
 
@@ -24,6 +25,32 @@ const AVATAR_EXTENSIONS: Record<string, string> = {
 })
 export class ProfileService {
   private readonly supabase = inject(SUPABASE_CLIENT);
+
+  private readonly _avatarUrl = signal<string | null>(null);
+  // Gemeinsame Avatar-URL für Header und Profilseite.
+  readonly avatarUrl = this._avatarUrl.asReadonly();
+  private avatarLoad?: Promise<void>;
+
+  constructor() {
+    // Nach dem Logout nicht das Bild des vorherigen Users zeigen.
+    inject(AuthService).registerSignOutCleanup(() => {
+      this._avatarUrl.set(null);
+      this.avatarLoad = undefined;
+    });
+  }
+
+  // Lädt die Avatar-URL einmal pro Sitzung; weitere Aufrufe teilen sich den Request.
+  loadAvatar(): Promise<void> {
+    this.avatarLoad ??= this.refreshAvatar().catch(() => {
+      this.avatarLoad = undefined;
+    });
+    return this.avatarLoad;
+  }
+
+  private async refreshAvatar(profile?: Profile): Promise<void> {
+    const current = profile ?? (await this.getOwn());
+    this._avatarUrl.set(current.avatar_path ? await this.getAvatarUrl(current.avatar_path) : null);
+  }
 
   // Lädt das Profil des eingeloggten Users.
   async getOwn(): Promise<Profile> {
@@ -75,6 +102,7 @@ export class ProfileService {
       await bucket.remove([current.avatar_path]);
     }
 
+    await this.refreshAvatar(updated);
     return updated;
   }
 
@@ -88,6 +116,7 @@ export class ProfileService {
     const updated = await this.updateOwn({ avatar_path: null });
     await this.supabase.storage.from(AVATAR_BUCKET).remove([current.avatar_path]);
 
+    this._avatarUrl.set(null);
     return updated;
   }
 
