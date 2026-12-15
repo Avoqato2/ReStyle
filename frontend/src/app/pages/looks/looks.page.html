@@ -1,13 +1,22 @@
-<ion-header [translucent]="true">
-  <ion-toolbar>
-    <ion-title>looks</ion-title>
-  </ion-toolbar>
-</ion-header>
-
-<ion-content [fullscreen]="true">
-  <ion-header collapse="condense">
-    <ion-toolbar>
-      <ion-title size="large">looks</ion-title>
-    </ion-toolbar>
-  </ion-header>
+<ion-content class="pageContent">
+  <div class="pageTop">
+    <div class="titleAndButtons">
+      <ion-text class="pageHeadLine">Meine Looks</ion-text>
+      <div class="buttonContainer">
+        <ion-icon name="add-circle"></ion-icon>
+        <ion-icon id="open-filter" name="options"></ion-icon>
+      </div>
+    </div>
+    <ion-text class="pageSubLine">Meine gespeicherten Looks im Überblick</ion-text>
+  </div>
+  <div class="emptyLooks">
+    <ion-title class="looksEmpty">Noch keine Looks vorhanden.</ion-title>
+    <ion-text class="looksHint">Erstelle deinen ersten Look und speichere deine Lieblingskombination.</ion-text>
+    <div class="accordionFabRow">
+      <ion-fab-button routerLink="/home">
+        <ion-icon name="add-circle"></ion-icon>
+        LOOK STYLEN
+      </ion-fab-button>
+    </div>
+  </div>
 </ion-content>
