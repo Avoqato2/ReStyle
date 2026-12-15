@@ -17,10 +17,10 @@ import {
   IonRouterOutlet,
 } from '@ionic/angular';
 
-import { GarmentService, type Garment } from '../../supabase/services/garment.service';
+import { GarmentService, type Garment, type GarmentFilter } from '../../supabase/services/garment.service';
 import { CATEGORY_LABELS, GARMENT_LAYERS, GarmentLayer, LAYER_LABELS } from '../add-garment/garment.constants';
-import { AppHeaderComponent } from '../../components/app-header/app-header.component';
 import { GarmentCardComponent } from '../../components/garment-card/garment-card.component';
+import { FilterSheetComponent } from '../../components/filter-sheet/filter-sheet.component';
 import { SearchBarComponent } from '../../components/search-bar/search-bar.component';
 import { optionsOutline, addCircle, addCircleOutline } from 'ionicons/icons';
 
@@ -46,8 +46,8 @@ export type GarmentWithUrl = Garment & {
     CommonModule,
     FormsModule,
     RouterLink,
-    AppHeaderComponent,
     GarmentCardComponent,
+    FilterSheetComponent,
     IonTitle,
     SearchBarComponent,
   ],
@@ -64,8 +64,14 @@ export class GarderobePage {
   garments = signal<GarmentWithUrl[]>([]);
   isLoading = signal<boolean>(false);
   search = signal('');
-  // Ob die Garderobe überhaupt Teile hat: unterscheidet „leer“ von „Suche ohne Treffer“.
+  // Ob die Garderobe überhaupt Teile hat: unterscheidet „leer“ von „Suche/Filter ohne Treffer“.
   hasGarments = signal<boolean>(false);
+
+  // Zuletzt im Filter-Sheet angewendeter Filter, leer = alle Teile
+  filter = signal<GarmentFilter>({});
+  hasActiveFilter = computed(() => Object.keys(this.filter()).length > 0);
+  // Nur ein ungefiltertes Ergebnis zeigt, ob die Garderobe Teile hat
+  private isUnfiltered = () => !this.search() && !this.hasActiveFilter();
 
   readonly layers = GARMENT_LAYERS;
   readonly categoryLabels = CATEGORY_LABELS;
@@ -107,11 +113,12 @@ export class GarderobePage {
 
   async loadGarments() {
     const id = ++this.loadId;
-    const term = this.search();
+    const isUnfiltered = this.isUnfiltered();
     try {
       this.isLoading.set(true);
 
-      const items = await this.garmentService.getAll({ search: term });
+      // Suche und Filter kombiniert (UND)
+      const items = await this.garmentService.getAll({ ...this.filter(), search: this.search() });
       const paths = items.map((g) => g.image_path).filter(Boolean);
       const urls = await this.garmentService.getImageUrls(paths);
       if (id !== this.loadId) {
@@ -124,7 +131,7 @@ export class GarderobePage {
       }));
 
       this.garments.set(itemsWithUrls);
-      if (!term.trim()) {
+      if (isUnfiltered) {
         this.hasGarments.set(items.length > 0);
       }
     } catch (error) {
@@ -134,6 +141,11 @@ export class GarderobePage {
         this.isLoading.set(false);
       }
     }
+  }
+
+  async applyFilter(filter: GarmentFilter) {
+    this.filter.set(filter);
+    await this.loadGarments();
   }
 
   async onSearchChange(term: string) {
@@ -146,7 +158,7 @@ export class GarderobePage {
       const deleteOutfits = false;
       await this.garmentService.delete(garmentId, { deleteOutfits });
       this.garments.update((list) => list.filter((g) => g.id !== garmentId));
-      if (!this.search().trim()) {
+      if (this.isUnfiltered()) {
         this.hasGarments.set(this.garments().length > 0);
       }
     } catch (error) {
