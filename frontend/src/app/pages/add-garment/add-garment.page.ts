@@ -6,6 +6,7 @@ import {
   IonTextarea,
   IonLabel,
   NavController,
+  ToastController,
   IonAccordion,
   IonItem,
   IonAccordionGroup,
@@ -14,6 +15,7 @@ import {
   IonText,
 } from '@ionic/angular';
 
+import { CameraErrorCode } from '@capacitor/camera';
 import { PhotoService } from '../../services/photo.service';
 import { GarmentInput, GarmentService } from '../../supabase/services/garment.service';
 import { AppButtonComponent } from '../../components/app-button/app-button.component';
@@ -83,6 +85,7 @@ export class AddGarmentPage {
   private photoService = inject(PhotoService);
   private garmentService = inject(GarmentService);
   private navCtrl = inject(NavController);
+  private toastCtrl = inject(ToastController);
 
   // Text-Felder
   name = signal<string>('');
@@ -305,6 +308,14 @@ export class AddGarmentPage {
       this.imagePreviewUrl.set(URL.createObjectURL(blob));
     } catch (error) {
       console.error('Foto konnte nicht verarbeitet werden:', error);
+      if ((error as { code?: string })?.code !== CameraErrorCode.TakePhotoCancelled) {
+        const toast = await this.toastCtrl.create({
+          message: 'Foto konnte nicht verarbeitet werden',
+          duration: 3000,
+          color: 'danger',
+        });
+        await toast.present();
+      }
       if (!this.imageBlob()) {
         this.navCtrl.back();
       }
