@@ -31,6 +31,23 @@ export const routes: Routes = [
         loadComponent: () => import('./pages/looks/looks.page').then((m) => m.LooksPage),
       },
       {
+        path: 'profile',
+        loadComponent: () => import('./pages/profile/profile.page').then((m) => m.ProfilePage),
+      },
+      {
+        path: 'settings',
+        loadComponent: () => import('./pages/settings/settings.page').then((m) => m.SettingsPage),
+      },
+      {
+        path: 'change-password',
+        loadComponent: () => import('./pages/change-password/change-password.page').then((m) => m.ChangePasswordPage),
+      },
+      {
+        path: 'edit-garment/:id',
+        canActivate: [authGuard],
+        loadComponent: () => import('./pages/add-garment/add-garment.page').then((m) => m.AddGarmentPage),
+      },
+      {
         path: '',
         redirectTo: '/tabs/home',
         pathMatch: 'full',
@@ -88,5 +105,17 @@ export const routes: Routes = [
     path: 'edit-garment/:id',
     canActivate: [authGuard],
     loadComponent: () => import('./pages/add-garment/add-garment.page').then((m) => m.AddGarmentPage),
+  },
+  {
+    path: 'profile',
+    loadComponent: () => import('./pages/profile/profile.page').then((m) => m.ProfilePage),
+  },
+  {
+    path: 'settings',
+    loadComponent: () => import('./pages/settings/settings.page').then((m) => m.SettingsPage),
+  },
+  {
+    path: 'change-password',
+    loadComponent: () => import('./pages/change-password/change-password.page').then((m) => m.ChangePasswordPage),
   },
 ];
