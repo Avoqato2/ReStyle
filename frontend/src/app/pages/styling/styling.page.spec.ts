@@ -87,24 +87,123 @@ describe('StylingPage', () => {
     expect(fixture.nativeElement.querySelector('[data-row="top"] .styling-placeholder')).not.toBeNull();
   });
 
-  it('moves the swiper to the reselected slide after reload', async () => {
-    garmentServiceMock.getAll.mockResolvedValue([g('t1', 'top'), g('t2', 'top')]);
+  it('shows the full top unless a jacket is selected', async () => {
+    garmentServiceMock.getAll.mockResolvedValue([g('j1', 'outer'), g('t1', 'top')]);
     await component.loadGarments();
     fixture.detectChanges();
-    component.onSlideChange('top', 1);
+    const upper = () => fixture.nativeElement.querySelector('.styling-upper');
+    expect(component.hasJacket()).toBe(false);
+    expect(upper().classList).not.toContain('styling-upper--with-jacket');
 
-    const el = fixture.nativeElement.querySelector('swiper-container[data-row="top"]');
-    const slideTo = vi.fn();
-    el.swiper = { activeIndex: 1, slideTo };
-
-    // neues Teil vorne: t2 rutscht auf Index 2
-    garmentServiceMock.getAll.mockResolvedValue([g('t0', 'top'), g('t1', 'top'), g('t2', 'top')]);
-    await component.loadGarments();
+    component.onSlideChange('outer', 1);
     fixture.detectChanges();
-    await fixture.whenStable();
+    expect(component.hasJacket()).toBe(true);
+    expect(upper().classList).toContain('styling-upper--with-jacket');
+  });
 
-    expect(component.selectedIndex('top')).toBe(2);
-    expect(slideTo).toHaveBeenCalledWith(2, 0);
+  describe('swiper sync', () => {
+    type FakeSwiper = {
+      activeIndex: number;
+      allowTouchMove: boolean;
+      slides: unknown[];
+      update: ReturnType<typeof vi.fn>;
+      slideTo: ReturnType<typeof vi.fn>;
+    };
+    type FakeEl = HTMLElement & {
+      swiper?: FakeSwiper;
+      initialSlide?: number;
+      allowTouchMove?: boolean;
+      initialize?: ReturnType<typeof vi.fn>;
+    };
+
+    function fakeSwiper(slideCount: number, activeIndex = 0): FakeSwiper {
+      return {
+        activeIndex,
+        allowTouchMove: true,
+        slides: new Array(slideCount),
+        update: vi.fn(),
+        slideTo: vi.fn(),
+      };
+    }
+
+    function swiperEl(row: string): FakeEl {
+      return fixture.nativeElement.querySelector(`swiper-container[data-row="${row}"]`);
+    }
+
+    // Simuliert ein registriertes, noch nicht gestartetes <swiper-container init="false">
+    function makeInitializable(el: FakeEl, slideCount: number): void {
+      el.initialize = vi.fn(() => {
+        el.swiper = fakeSwiper(slideCount, el.initialSlide ?? 0);
+      });
+    }
+
+    async function render(): Promise<void> {
+      fixture.detectChanges();
+      await fixture.whenStable();
+    }
+
+    beforeEach(async () => {
+      garmentServiceMock.getAll.mockResolvedValue([g('t1', 'top'), g('t2', 'top'), g('b1', 'bottom')]);
+      await component.loadGarments();
+      await render();
+    });
+
+    it('initializes a new swiper with selected index and lock for its row', async () => {
+      const top = swiperEl('top');
+      makeInitializable(top, 2);
+      component.onSlideChange('top', 1);
+      component.setMode('outerShoes');
+      await render();
+
+      expect(top.initialize).toHaveBeenCalledTimes(1);
+      expect(top.initialSlide).toBe(1);
+      expect(top.allowTouchMove).toBe(false);
+    });
+
+    it('updates selection when the swiper emits swiperslidechange', async () => {
+      const top = swiperEl('top');
+      makeInitializable(top, 2);
+      component.setMode('outerShoes');
+      await render();
+
+      top.dispatchEvent(new CustomEvent('swiperslidechange', { detail: [{ activeIndex: 1 }] }));
+
+      expect(component.selectedIndex('top')).toBe(1);
+    });
+
+    it('toggles allowTouchMove on running swipers when the mode changes', async () => {
+      const top = swiperEl('top');
+      const bottom = swiperEl('bottom');
+      top.swiper = fakeSwiper(2);
+      bottom.swiper = fakeSwiper(1);
+
+      component.setMode('outerShoes');
+      await render();
+      expect(top.swiper.allowTouchMove).toBe(false);
+      expect(bottom.swiper.allowTouchMove).toBe(false);
+
+      component.setMode('topBottom');
+      await render();
+      expect(top.swiper.allowTouchMove).toBe(true);
+    });
+
+    it('updates slides before moving to the reselected slide after reload', async () => {
+      component.onSlideChange('top', 1);
+      const top = swiperEl('top');
+      const swiper = fakeSwiper(2, 1);
+      swiper.update.mockImplementation(() => (swiper.slides = new Array(3)));
+      top.swiper = swiper;
+
+      // neues Teil vorne: t2 rutscht auf Index 2
+      garmentServiceMock.getAll.mockResolvedValue([g('t0', 'top'), g('t1', 'top'), g('t2', 'top'), g('b1', 'bottom')]);
+      await component.loadGarments();
+      await render();
+
+      expect(component.selectedIndex('top')).toBe(2);
+      expect(swiper.update).toHaveBeenCalled();
+      expect(swiper.slideTo).toHaveBeenCalledWith(2, 0, false);
+      expect(swiper.update.mock.invocationCallOrder[0]).toBeLessThan(swiper.slideTo.mock.invocationCallOrder[0]);
+    });
   });
 
   it('renders disabled "Look übernehmen" button', () => {
