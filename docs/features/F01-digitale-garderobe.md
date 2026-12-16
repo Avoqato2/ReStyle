@@ -66,6 +66,7 @@ Umfang: Migration + `GarmentService`. Buttons/Dialog sind nicht Teil davon.
 - Entscheidung:
   - `angular.json` → `assets`: `ort-wasm-simd-threaded.jsep.*` aus `node_modules/onnxruntime-web/dist` nach `/` kopieren.
     Nur eine `onnxruntime-web`-Version installiert (1.21.0), Datei und JS passen damit zusammen.
+    Bei Update von `onnxruntime-web`/`@imgly/background-removal`: Dateinamen in `dist/` prüfen, Glob ggf. anpassen.
   - `add-garment.page.ts` → `pickImage()`-`catch`: Toast „Foto konnte nicht verarbeitet werden“ vor `navCtrl.back()`
     (Ionic `ToastController`).
 - Verworfen:
