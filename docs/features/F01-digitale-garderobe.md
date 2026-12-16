@@ -58,3 +58,17 @@ Umfang: Migration + `GarmentService`. Buttons/Dialog sind nicht Teil davon.
 ### Tests
 - Vitest für die Service-Methoden.
 - Migration: `supabase db reset` + manueller SQL-Check beider Varianten und des Leer-Falls.
+
+## Design 2026-12-16: Teil hinzufügen auf Android (Branch `frontend/claude/bugfix/SCRUM-195-android-quick-testfixes`)
+- Problem: Nach dem Foto bricht „Teil hinzufügen“ ohne Meldung ab. `onnxruntime-web` (über `@imgly/background-removal`)
+  lädt `ort-wasm-simd-threaded.jsep.wasm` relativ zum Chunk von `https://localhost/`. Die Datei ist nicht im Build → 404 →
+  `no available backend found`. Der `catch` in `add-garment.page.ts` springt dann still zurück.
+- Entscheidung:
+  - `angular.json` → `assets`: `ort-wasm-simd-threaded.jsep.*` aus `node_modules/onnxruntime-web/dist` nach `/` kopieren.
+    Nur eine `onnxruntime-web`-Version installiert (1.21.0), Datei und JS passen damit zusammen.
+  - `add-garment.page.ts` → `pickImage()`-`catch`: Toast „Foto konnte nicht verarbeitet werden“ vor `navCtrl.back()`
+    (Ionic `ToastController`).
+- Verworfen:
+  - Ohne Freistellung mit Originalfoto weiter: ändert Feature-Verhalten, Team-Entscheidung.
+  - `ort.env.wasm.wasmPaths` im Code: mehr Code, hängt an imgly-Interna.
+- Nicht enthalten: Avatar-Upload, Konto löschen, Profil-Meldung bei leerem `display_name`, Google-Kontoauswahl, Passwort-vergessen-Deep-Link.
