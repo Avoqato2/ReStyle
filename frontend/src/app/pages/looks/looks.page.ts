@@ -36,6 +36,8 @@ export class LooksPage {
   loadError = signal<string | null>(null);
   imageUrls = signal<Record<string, string>>({});
 
+  search = signal('');
+
   cardItems(outfit: OutfitWithPreview): LookCardItem[] {
     return outfit.outfit_items.map((item) => ({ layer: item.layer, url: this.imageUrl(item.garment?.image_path) }));
   }
