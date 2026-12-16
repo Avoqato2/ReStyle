@@ -11,21 +11,12 @@
   font-weight: var(--rs-font-weight-bold);
 }
 
-ion-searchbar.garmentSearchBar {
-  --border-radius: var(--rs-line-height-lg);
-  --box-shadow: none;
-  --background: transparent;
-
-  border: 3.5px solid var(--ion-color-secondary);
-  border-radius: var(--rs-line-height-lg);
-  padding: 0;
-  margin-bottom: var(--rs-space-4);
-  width: 100%;
-}
-
-.searchBarContainer {
-  margin-left: var(--rs-space-3);
-  margin-right: var(--rs-space-3);
+ion-text.noResults {
+  display: block;
+  text-align: center;
+  padding: 0 var(--rs-space-3);
+  color: var(--rs-color-text-muted);
+  font-size: var(--rs-font-size-md);
 }
 
 .buttonContainer ion-icon {
@@ -116,3 +107,4 @@ ion-accordion div[slot="content"] ion-grid {
   margin-bottom: var(--rs-space-2);
   margin-top: var(--rs-space-2);
 }
+

@@ -1,0 +1,54 @@
+.garment-preview {
+  display: flex;
+  justify-content: center;
+  margin-inline: var(--rs-space-8);
+
+  &__frame {
+    position: relative;
+    display: inline-block;
+  }
+
+  &__image {
+    display: block;
+    max-width: 100%;
+  }
+
+  &__change {
+    position: absolute;
+    right: -8px;
+    bottom: -12px;
+    z-index: 1;
+
+    --background: var(--ion-background-color);
+
+    ion-icon {
+      color: var(--ion-color-secondary);
+      font-size: var(--rs-icon-size-xl);
+    }
+  }
+}
+
+.garment-preview__change ::ng-deep ion-button {
+  --ion-color-base: var(--ion-background-color) !important;
+  --border-color: var(--ion-color-secondary);
+  --border-style: solid;
+
+  --border-radius: 50%;
+  --padding-start: 0;
+  --padding-end: 0;
+  width: 80px;
+  height: 80px;
+  margin: 0;
+}
+
+.accordion-icon {
+  font-size: 24px;
+  color: var(--accordion-icon-color);
+  margin-inline-end: var(--rs-space-2);
+}
+
+.accordion-label {
+  font-size: var(--rs-font-size-lg);
+  font-family: var(--rs-font-heading);
+  font-weight: var(--rs-font-weight-semibold);
+}

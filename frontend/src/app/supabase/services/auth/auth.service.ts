@@ -19,6 +19,16 @@ export type SignOutReason = 'user' | 'expired';
 export interface AuthUser {
   id: string;
   email: string;
+  providers: string[];
+}
+
+function toAuthUser(user: User): AuthUser {
+  const providers = user.app_metadata?.['providers'];
+  return {
+    id: user.id,
+    email: user.email ?? '',
+    providers: Array.isArray(providers) ? providers : [],
+  };
 }
 
 export type GoogleSignInOutcome = 'signed_in' | 'cancelled';
@@ -46,6 +56,9 @@ export function normalizeEmail(email: string): string {
   providedIn: 'root',
 })
 export class AuthService {
+  readonly hasPassword = computed(() => this._user()?.providers.includes('email') ?? false);
+  readonly isGoogleUser = computed(() => this._user()?.providers.includes('google') ?? false);
+
   private readonly supabase = inject(SUPABASE_CLIENT);
   private readonly router = inject(Router);
 
@@ -311,17 +324,24 @@ export class AuthService {
 
   // Sendet die Bestätigungsmail erneut. `signupResend` startet bei Erfolg und bei
   // `rate_limited` den Countdown für diese Adresse (FR-015, research R8).
-  resendConfirmation(email: string): Promise<AuthResult> {
-    return this.once('resendConfirmation', async () => {
-      const result = await this.call(() =>
-        this.supabase.auth.resend({ type: 'signup', email: email.trim(), options: { emailRedirectTo: callbackUrl('signup') } }),
-      );
-      if (result.ok || result.error.code === 'rate_limited') {
-        this._signupResend.set(nextResend(email));
-      }
-      return result;
-    });
-  }
+  resendConfirmation(email: string, captchaToken: string): Promise<AuthResult> {
+  return this.once('resendConfirmation', async () => {
+    const result = await this.call(() =>
+      this.supabase.auth.resend({
+        type: 'signup',
+        email: email.trim(),
+        options: {
+          emailRedirectTo: callbackUrl('signup'),
+          captchaToken,
+        },
+      }),
+    );
+    if (result.ok || result.error.code === 'rate_limited') {
+      this._signupResend.set(nextResend(email));
+    }
+    return result;
+  });
+}
 
   // Fordert einen Reset-Link an. Unbekannte Adressen und alle anderen Fehler außer
   // Netzwerk und Rate-Limit liefern Erfolg, damit nichts über Accounts verraten wird (FR-011).
@@ -360,6 +380,30 @@ export class AuthService {
       return OK;
     });
   }
+
+  changePassword(oldPassword: string, newPassword: string, captchaToken: string): Promise<AuthResult> {
+  return this.once('changePassword', async () => {
+    const email = this._user()?.email;
+    if (!email) {
+      return { ok: false, error: authError('invalid_credentials') };
+    }
+
+    try {
+      const { error } = await this.supabase.auth.signInWithPassword({
+        email,
+        password: oldPassword,
+        options: { captchaToken },
+      });
+      if (error) {
+        return fail(error); // falsches altes Passwort → invalid_credentials
+      }
+    } catch (error) {
+      return fail(error);
+    }
+
+    return this.updatePassword(newPassword);
+  });
+}
 
   // Führt einen Supabase-Auth-Aufruf aus und wandelt Fehler (zurückgegeben oder geworfen) in AuthResult.
   private async call(run: () => Promise<{ error: unknown }>): Promise<AuthResult> {
@@ -486,6 +530,3 @@ function fail(error: unknown): { ok: false; error: AuthError } {
   return { ok: false, error: mapAuthError(error) };
 }
 
-function toAuthUser(user: User): AuthUser {
-  return { id: user.id, email: user.email ?? '' };
-}

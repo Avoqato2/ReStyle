@@ -9,7 +9,7 @@ import {
 } from '@supabase/supabase-js';
 import { Browser } from '@capacitor/browser';
 import { Capacitor } from '@capacitor/core';
-import type { MockInstance } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from 'vitest';
 
 import { authError } from '../services/auth/auth-errors';
 import { SUPABASE_CLIENT } from '../supabase.client';
@@ -110,7 +110,7 @@ describe('AuthService', () => {
 
       expect(service.status()).toBe('authenticated');
       expect(service.isAuthenticated()).toBe(true);
-      expect(service.user()).toEqual({ id: 'user-1', email: 'anna@example.com' });
+      expect(service.user()).toEqual({ id: 'user-1', email: 'anna@example.com', providers: [] });
     });
 
     it('becomes unauthenticated without a stored session', async () => {
@@ -145,10 +145,40 @@ describe('AuthService', () => {
 
       mock.emit('SIGNED_IN', fakeSession('user-2', 'ben@example.com'));
       expect(service.status()).toBe('authenticated');
-      expect(service.user()).toEqual({ id: 'user-2', email: 'ben@example.com' });
+      expect(service.user()).toEqual({ id: 'user-2', email: 'ben@example.com', providers: [] });
 
       mock.emit('TOKEN_REFRESHED', fakeSession('user-2', 'ben@example.com'));
       expect(service.status()).toBe('authenticated');
+    });
+  });
+
+  describe('providers', () => {
+    function sessionWithProviders(providers: string[]): Session {
+      const session = fakeSession();
+      return { ...session, user: { ...session.user, app_metadata: { providers } } } as Session;
+    }
+
+    it.each([
+      [['email'], true, false],
+      [['google'], false, true],
+      [['email', 'google'], true, true],
+      [[], false, false],
+    ])('providers %j → hasPassword %s, isGoogleUser %s', async (providers, hasPassword, isGoogleUser) => {
+      mock.auth.getSession.mockResolvedValue({ data: { session: sessionWithProviders(providers) }, error: null });
+      const service = createService();
+      await flush();
+
+      expect(service.user()?.providers).toEqual(providers);
+      expect(service.hasPassword()).toBe(hasPassword);
+      expect(service.isGoogleUser()).toBe(isGoogleUser);
+    });
+
+    it('reports no password and no Google without a user', async () => {
+      const service = createService();
+      await flush();
+
+      expect(service.hasPassword()).toBe(false);
+      expect(service.isGoogleUser()).toBe(false);
     });
   });
 
@@ -448,18 +478,18 @@ describe('AuthService', () => {
     it('resends the signup mail with the signup redirect', async () => {
       const service = createService();
 
-      expect(await service.resendConfirmation('anna@example.com')).toEqual({ ok: true, data: undefined });
+      expect(await service.resendConfirmation('anna@example.com', CAPTCHA_TOKEN)).toEqual({ ok: true, data: undefined });
       expect(mock.auth.resend).toHaveBeenCalledWith({
         type: 'signup',
         email: 'anna@example.com',
-        options: { emailRedirectTo: callbackUrl('signup') },
+        options: { emailRedirectTo: callbackUrl('signup'), captchaToken: CAPTCHA_TOKEN },
       });
     });
 
     it('starts the countdown for the normalized address on success', async () => {
       const service = createService();
 
-      await service.resendConfirmation(' Anna@Example.com ');
+      await service.resendConfirmation(' Anna@Example.com ', CAPTCHA_TOKEN);
 
       expect(service.signupResend()).toEqual({
         email: 'anna@example.com',
@@ -474,7 +504,7 @@ describe('AuthService', () => {
       });
       const service = createService();
 
-      expect(await service.resendConfirmation('anna@example.com')).toEqual({
+      expect(await service.resendConfirmation('anna@example.com', CAPTCHA_TOKEN)).toEqual({
         ok: false,
         error: authError('rate_limited'),
       });
@@ -485,14 +515,14 @@ describe('AuthService', () => {
       mock.auth.resend.mockRejectedValue(new TypeError('Failed to fetch'));
       const service = createService();
 
-      expect(await service.resendConfirmation('anna@example.com')).toEqual({ ok: false, error: authError('network') });
+      expect(await service.resendConfirmation('anna@example.com', CAPTCHA_TOKEN)).toEqual({ ok: false, error: authError('network') });
       expect(service.signupResend()).toBeNull();
     });
 
     it('does not touch recoveryResend', async () => {
       const service = createService();
 
-      await service.resendConfirmation('anna@example.com');
+      await service.resendConfirmation('anna@example.com', CAPTCHA_TOKEN);
 
       expect(service.recoveryResend()).toBeNull();
     });
@@ -500,7 +530,9 @@ describe('AuthService', () => {
     it('reuses the running promise for repeated calls', () => {
       const service = createService();
 
-      expect(service.resendConfirmation('anna@example.com')).toBe(service.resendConfirmation('anna@example.com'));
+      expect(service.resendConfirmation('anna@example.com', CAPTCHA_TOKEN)).toBe(
+        service.resendConfirmation('anna@example.com', CAPTCHA_TOKEN),
+      );
     });
   });
 
