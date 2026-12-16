@@ -30,27 +30,14 @@
     </div>
   </div>
   } @else {
-  <ion-list class="looksList">
+  <div class="looksGrid">
     @for (outfit of outfits(); track outfit.id) {
-    <ion-item>
-      <div class="lookPreview" slot="start">
-        @for (item of outfit.outfit_items; track item.garment?.id) {
-        @if (imageUrl(item.garment?.image_path ?? null); as url) {
-        <img [src]="url" [alt]="item.layer" loading="lazy" />
-        }
-        }
-      </div>
-      <ion-label>
-        <h2>{{ outfit.name }}</h2>
-      </ion-label>
-      @if (!outfit.is_complete) {
-      <ion-badge slot="end" color="warning">Unvollständig</ion-badge>
-      }
-      @if (outfit.favorite) {
-      <ion-icon slot="end" name="heart" color="danger" aria-label="Favorit"></ion-icon>
-      }
-    </ion-item>
+    <div class="looksCard">
+      <app-look-card [name]="outfit.name" [favorite]="outfit.favorite" [items]="cardItems(outfit)"
+        (favoriteClick)="toggleFavorite(outfit)" />
+    </div>
+
     }
-  </ion-list>
+  </div>
   }
 </ion-content>

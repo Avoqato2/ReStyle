@@ -73,3 +73,10 @@ ion-fab-button {
   width: 100%;
   padding: 0 var(--rs-space-5);
 }
+
+.looksGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--rs-space-4);
+  padding: var(--rs-space-4);
+}
