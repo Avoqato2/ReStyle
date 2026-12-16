@@ -7,14 +7,14 @@ import { addIcons } from 'ionicons';
 import { RouterLink } from '@angular/router';
 import { OutfitService, OutfitWithPreview } from '../../supabase/services/outfit.service';
 import { GarmentService } from '../../supabase/services/garment.service';
-import { LookCardComponent, LookCardItem } from '../../components/looks-card/looks-card.component';
+import { LooksCardComponent, LookCardItem } from '../../components/looks-card/looks-card.component';
 
 @Component({
   selector: 'app-looks',
   templateUrl: './looks.page.html',
   styleUrls: ['./looks.page.scss'],
   imports: [
-    LookCardComponent,
+    LooksCardComponent,
     IonSpinner,
     RouterLink,
     IonFabButton,
