@@ -1,11 +1,13 @@
 import {SupabaseClient} from "@supabase/supabase-js";
 import {z} from "zod";
 
-import {garmentRow, ICategory, IColor, IGarmentRow, ILayer, ISeason, IWardrobe} from "./types.ts";
+import {garmentRow, ICategory, IColor, IGarmentRow, ILayer, ISeason, IWardrobe} from "./types_db.ts";
 
 export type WardrobeResult =
     | { ok: true; wardrobe: IWardrobe }
     | { ok: false; missing: ILayer[]; seasons?: ISeason[] };
+// If the seasons aren't submitted than change Line 17 - 19, 25,
+// the function group_Wardrobe()
 
 export async function db_garments(superbase: SupabaseClient, seasons: ISeason[]): Promise<WardrobeResult> {
     let garments = await get_user_garments(superbase);

@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+// If the seasons aren't submitted than change Line 40, 33
+
 // Enums für Kleidungsstücke, müssen zu den Migrationen passen.
 export const layer = z.enum(['outer', 'top', 'bottom', 'full_body', 'shoes']);
 export const category = z.enum([
@@ -24,23 +26,14 @@ export const color = z.enum([
 ]);
 export const season = z.enum(['spring', 'summer', 'autumn', 'winter', 'transitional_season']);
 
-// Ein Garment, wie es aus der DB kommt (nur die Spalten, die wir brauchen).
+// Ein Garment, wie es aus der DB kommt.
 export const garmentRow = z.object({
     layer: layer,
     category: category,
     seasons: z.array(season),
     colors: z.array(color),
 });
-// Anfrage der App.
-const chip = z.string().trim().min(1).max(30);
-export const outfit_request = z.object({
-    occasions: z.array(chip).max(10),
-    seasons: z.array(season).max(5),
-    styles: z.array(chip).max(10),
-    prompt: z.string().trim().max(500).optional(),
-});
 
-export type IOutfitRequest = z.infer<typeof outfit_request>;
 export type ILayer = z.infer<typeof layer>;
 export type ICategory = z.infer<typeof category>;
 export type ISeason = z.infer<typeof season>;
