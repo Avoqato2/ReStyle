@@ -142,5 +142,4 @@ Confluence weicht vom Schema ab. Schema gilt, bis das Team entscheidet:
 
 - Saison `all_year` fehlt im Enum (F02)
 - Confluence: Layer „überschreibbar“. DB erzwingt Kategorie↔Layer, frei nur bei `other` (F02)
-- Confluence: Swiper mit 3 Ebenen. DB hat zusätzlich `outer` (optional) und `full_body` (F04)
 - `environment.example.ts` nutzt `https://127.0.0.1:54321`, lokal läuft `http`

@@ -1,0 +1,192 @@
+// Ebenen-Höhen relativ zur Bildschirmhöhe (Figma-Frame 874 px: 180 / 220 / 80 px).
+// vh als Fallback für ältere Android-WebViews ohne dvh.
+@mixin screen-height($value) {
+  height: #{$value}vh;
+  height: #{$value}dvh;
+}
+
+.styling {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  padding-bottom: var(--rs-space-4);
+}
+
+.styling-top {
+  align-items: center;
+  margin-left: 0;
+}
+
+// Mindestens zwei Zeilen: Überschriften der Modi sind unterschiedlich lang, Look soll nicht springen
+.styling-headline {
+  min-height: calc(2 * var(--rs-line-height-lg));
+  margin: 0 var(--rs-space-4);
+  font-family: var(--rs-font-heading);
+  font-size: var(--rs-font-size-llg);
+  font-weight: var(--rs-font-weight-bold);
+  line-height: var(--rs-line-height-lg);
+  color: var(--rs-color-text-primary);
+  text-align: center;
+}
+
+.styling-stage {
+  position: relative;
+  flex: 1;
+
+  // Rechter Rand blendet aus (Figma: Verlauf hinter dem Toggle)
+  &::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 34%;
+    background: linear-gradient(to right, transparent, var(--rs-color-bg-canvas) 94%);
+    pointer-events: none;
+    z-index: 3;
+  }
+}
+
+.styling-look {
+  display: flex;
+  flex-direction: column;
+}
+
+// Top und Jacke liegen übereinander; Jacke oben
+.styling-upper {
+  position: relative;
+  @include screen-height(21);
+  z-index: 2;
+
+  &--tall {
+    height: calc(46vh - var(--rs-space-8));
+    height: calc(46dvh - var(--rs-space-8));
+  }
+
+  .styling-row {
+    position: absolute;
+    inset: 0;
+  }
+
+  // Mit Jacke: vom aktiven Top nur die rechte Hälfte, links liegt die Jacke
+  &--with-jacket .styling-row[data-row='top'] swiper-slide.swiper-slide-active .styling-image {
+    clip-path: inset(0 0 0 50%);
+  }
+}
+
+.styling-row {
+  &[data-row='outer'] {
+    z-index: 1;
+
+    // Liegt über dem Top: inaktiv darf die ganze Ebene keine Gesten abfangen
+    &:not(.styling-row--active) {
+      pointer-events: none;
+    }
+
+    // Aktive Jacke: nur linke Hälfte sichtbar
+    swiper-slide.swiper-slide-active .styling-image {
+      clip-path: inset(0 50% 0 0);
+    }
+  }
+
+  // Top kleiner als die Jacke, damit sie darüber getragen wirkt. Jacke selbst nicht
+  // vergrößern: Swiper schneidet Überstand am Container ab (overflow: hidden im Shadow DOM).
+  &[data-row='top'] .styling-image {
+    height: 80%;
+  }
+
+  &[data-row='bottom'] {
+    @include screen-height(25);
+    margin-top: calc(-1 * var(--rs-space-8));
+  }
+
+  &[data-row='shoes'] {
+    @include screen-height(9);
+    margin-top: var(--rs-space-2);
+  }
+
+  // Inaktive Swiper fangen keine Gesten ab (z. B. Jacke über dem Top); Leerzustand bleibt klickbar
+  &:not(.styling-row--active) swiper-container {
+    pointer-events: none;
+  }
+
+  // Nur aktive Ebenen zeigen ihre Nachbarn
+  &:not(.styling-row--active) swiper-slide:not(.swiper-slide-active) {
+    visibility: hidden;
+  }
+
+  &:not(.styling-row--active) .styling-none {
+    visibility: hidden;
+  }
+}
+
+swiper-container {
+  height: 100%;
+}
+
+swiper-slide {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+}
+
+.styling-image {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.styling-placeholder {
+  width: 70%;
+  height: 80%;
+  border-radius: var(--rs-radius-lg);
+  background: var(--rs-color-bg-subtle);
+}
+
+// „ohne Jacke“ belegt die linke Hälfte, wo sonst die Jacke liegt
+.styling-none {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 50%;
+  height: 80%;
+  margin-right: auto;
+  border: var(--rs-border-width) dashed var(--rs-color-border-subtle);
+  border-radius: var(--rs-radius-lg);
+  font-size: var(--rs-font-size-xs);
+  line-height: var(--rs-line-height-xs);
+  color: var(--rs-color-text-muted);
+  text-align: center;
+}
+
+.styling-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--rs-space-2);
+  height: 100%;
+  padding: 0 var(--rs-space-4);
+  font-size: var(--rs-font-size-sm);
+  line-height: var(--rs-line-height-sm);
+  color: var(--rs-color-text-muted);
+  text-align: center;
+
+  p {
+    margin: 0;
+  }
+}
+
+// Position des Toggles (Aussehen: StylingToggleComponent)
+.styling-toggle {
+  position: absolute;
+  right: var(--rs-space-8);
+  bottom: var(--rs-space-6);
+  z-index: 4;
+}
+
+.styling-apply {
+  align-self: center;
+  margin-top: var(--rs-space-4);
+}

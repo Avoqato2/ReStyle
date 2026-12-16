@@ -34,17 +34,25 @@ type OutfitItemInput = {
   garment_id: OutfitItem['garment_id'];
 };
 
+export type OutfitPreviewItem = {
+  layer: OutfitItem['layer'];
+  garment: { id: string; image_path: string | null } | null; // ANNAHME: Spaltenname image_path
+};
+
+export type OutfitWithPreview = OutfitWithStatus & { outfit_items: OutfitPreviewItem[] };
+
 @Injectable({
   providedIn: 'root',
 })
 export class OutfitService {
   // Auch die Outfit-Abfragen verwenden denselben zentralen Client.
   private readonly supabase = inject(SUPABASE_CLIENT);
+  
 
   // Lädt die Outfits des aktuell berechtigten Benutzers inkl. is_complete, optional gefiltert (SCRUM-174).
   // Verschiedene Filter: UND. Mehrere Saisons: ODER.
-  async getAll(filter: OutfitFilter = {}): Promise<OutfitWithStatus[]> {
-    let query = this.supabase.from('outfits').select('*, is_complete');
+  async getAll(filter: OutfitFilter = {}): Promise<OutfitWithPreview[]> {
+    let query = this.supabase.from('outfits').select('*, is_complete, outfit_items(layer, garment:garments(id, image_path))');
 
     if (filter.seasons?.length) {
       query = query.in('season', filter.seasons);
@@ -67,8 +75,11 @@ export class OutfitService {
       throw response.error;
     }
 
-    return response.data as OutfitWithStatus[];
+    return response.data as unknown as OutfitWithPreview[];
   }
+
+  
+  
 
   // Lädt ein einzelnes Outfit über seine ID.
   async getById(id: string): Promise<Outfit | null> {

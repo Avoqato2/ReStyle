@@ -50,6 +50,7 @@
     "ng-hcaptcha": "^2.8.0",
     "ngx-image-cropper": "^9.1.7",
     "rxjs": "~7.8.0",
+    "swiper": "^14.5.0",
     "tslib": "^2.3.0"
   },
   "devDependencies": {

@@ -3,6 +3,7 @@ import { RouteReuseStrategy, provideRouter, withComponentInputBinding, withPrelo
 import { IonicRouteStrategy, provideIonicAngular } from '@ionic/angular';
 
 import {defineCustomElements} from '@ionic/pwa-elements/loader';
+import { register as registerSwiper } from 'swiper/element/bundle';
 
 import { routes } from './app/app.routes';
 import { AppComponent } from './app/app.component';
@@ -14,6 +15,8 @@ import {home, accessibility, shirt} from "ionicons/icons";
 addIcons({home, accessibility, shirt});
 
 defineCustomElements(window);
+// <swiper-container>/<swiper-slide> für den Outfit-Swiper
+registerSwiper();
 bootstrapApplication(AppComponent, {
   ...appConfig,
   providers: [
