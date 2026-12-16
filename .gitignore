@@ -6,6 +6,7 @@
 # Supabase CLI (lokal, maschinenspezifisch)
 backend/supabase/.temp/
 backend/supabase/.branches/
+backend/supabase/seed-storage/
 
 # IDE
 .idea

@@ -1,13 +1,43 @@
-<ion-header [translucent]="true">
-  <ion-toolbar>
-    <ion-title>looks</ion-title>
-  </ion-toolbar>
-</ion-header>
+<ion-content class="pageContent">
+  <div class="pageTop">
+    <div class="titleAndButtons">
+      <ion-text class="pageHeadLine">Meine Looks</ion-text>
+      <div class="buttonContainer">
+        <ion-icon routerLink="/tabs/styling" name="add-circle"></ion-icon>
+        <ion-icon id="open-filter" name="options"></ion-icon>
+      </div>
+    </div>
+    <ion-text class="pageSubLine">Meine gespeicherten Looks im Überblick</ion-text>
+  </div>
+  @if (isLoading() && outfits().length === 0) {
+  <div class="looksState">
+    <ion-spinner name="crescent"></ion-spinner>
+  </div>
+  }@else if (loadError(); as error) {
+  <div class="looksState" role="alert">
+    <ion-text>{{ error }}</ion-text>
+    <ion-fab-button (click)="loadOutfits()">Erneut versuchen</ion-fab-button>
+  </div>
+  } @else if (outfits().length === 0) {
+  <div class="emptyLooks">
+    <ion-title class="looksEmpty">Noch keine Looks vorhanden.</ion-title>
+    <ion-text class="looksHint">Erstelle deinen ersten Look und speichere deine Lieblingskombination.</ion-text>
+    <div class="accordionFabRow">
+      <ion-fab-button routerLink="/tabs/styling">
+        <ion-icon name="add-circle"></ion-icon>
+        LOOK STYLEN
+      </ion-fab-button>
+    </div>
+  </div>
+  } @else {
+  <div class="looksGrid">
+    @for (outfit of outfits(); track outfit.id) {
+    <div class="looksCard">
+      <app-look-card [name]="outfit.name" [favorite]="outfit.favorite" [items]="cardItems(outfit)"
+        (favoriteClick)="toggleFavorite(outfit)" />
+    </div>
 
-<ion-content [fullscreen]="true">
-  <ion-header collapse="condense">
-    <ion-toolbar>
-      <ion-title size="large">looks</ion-title>
-    </ion-toolbar>
-  </ion-header>
+    }
+  </div>
+  }
 </ion-content>
