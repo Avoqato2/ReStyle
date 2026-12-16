@@ -75,33 +75,33 @@ insert into auth.identities (
 -- Feste UUIDs statt gen_random_uuid(), weil die Outfits weiter unten per ID
 -- auf genau diese Garments verweisen muessen (zufaellige IDs waeren nicht referenzierbar).
 -- Werte sind englisch, passend zu den Enums (z.B. 'white', nicht 'weiss').
--- image_path sind Fake-Pfade; echte Bilder liegen (noch) nicht im Storage,
--- das Frontend zeigt dann einen Platzhalter.
+-- image_path = {user_id}/<datei>.png; die Bilder liegen in seed-storage/garments/ und
+-- werden per [storage.buckets.garments] in config.toml hochgeladen.
 insert into public.garments (id, user_id, image_path, layer, category, name, colors, seasons, brand, material, size_label) values
   -- OUTER (Jacken/Blazer - optionaler zweiter Top-Layer im Swiper)
-  ('a1000000-0000-0000-0000-000000000001','a0000000-0000-0000-0000-000000000001','seed/anna/jeansjacke.png','outer','jacket','Jeansjacke','{blue}','{spring,autumn}','Levis','denim','M'),
-  ('a1000000-0000-0000-0000-000000000002','a0000000-0000-0000-0000-000000000001','seed/anna/blazer.png','outer','blazer','Schwarzer Blazer','{black}','{autumn,winter}',null,'polyester','M'),
+  ('a1000000-0000-0000-0000-000000000001','a0000000-0000-0000-0000-000000000001','a0000000-0000-0000-0000-000000000001/jeansjacke.png','outer','jacket','Jeansjacke','{blue}','{spring,autumn}','Levis','denim','M'),
+  ('a1000000-0000-0000-0000-000000000002','a0000000-0000-0000-0000-000000000001','a0000000-0000-0000-0000-000000000001/blazer.png','outer','blazer','Schwarzer Blazer','{black}','{autumn,winter}',null,'polyester','M'),
   -- TOP
-  ('a1000000-0000-0000-0000-000000000003','a0000000-0000-0000-0000-000000000001','seed/anna/shirt-weiss.png','top','t_shirt','Weisses Basic-Shirt','{white}','{spring,summer}','Muji','cotton','M'),
-  ('a1000000-0000-0000-0000-000000000004','a0000000-0000-0000-0000-000000000001','seed/anna/shirt-schwarz.png','top','t_shirt','Schwarzes Shirt','{black}','{summer}',null,'cotton','M'), -- ohne Marke
-  ('a1000000-0000-0000-0000-000000000005','a0000000-0000-0000-0000-000000000001','seed/anna/hemd-blau.png','top','shirt','Blaues Hemd','{blue}','{spring,autumn}','COS','cotton','M'),
-  ('a1000000-0000-0000-0000-000000000006','a0000000-0000-0000-0000-000000000001','seed/anna/pulli-grau.png','top','sweater','Grauer Pulli','{grey}','{autumn,winter}','Uniqlo','wool','L'),
-  ('a1000000-0000-0000-0000-000000000007','a0000000-0000-0000-0000-000000000001','seed/anna/bluse-rosa.png','top','blouse','Rosa Bluse','{pink}','{spring,summer}',null,'viscose','S'),
+  ('a1000000-0000-0000-0000-000000000003','a0000000-0000-0000-0000-000000000001','a0000000-0000-0000-0000-000000000001/shirt-weiss.png','top','t_shirt','Weisses Basic-Shirt','{white}','{spring,summer}','Muji','cotton','M'),
+  ('a1000000-0000-0000-0000-000000000004','a0000000-0000-0000-0000-000000000001','a0000000-0000-0000-0000-000000000001/shirt-schwarz.png','top','t_shirt','Schwarzes Shirt','{black}','{summer}',null,'cotton','M'), -- ohne Marke
+  ('a1000000-0000-0000-0000-000000000005','a0000000-0000-0000-0000-000000000001','a0000000-0000-0000-0000-000000000001/hemd-blau.png','top','shirt','Blaues Hemd','{blue}','{spring,autumn}','COS','cotton','M'),
+  ('a1000000-0000-0000-0000-000000000006','a0000000-0000-0000-0000-000000000001','a0000000-0000-0000-0000-000000000001/pulli-grau.png','top','sweater','Grauer Pulli','{grey}','{autumn,winter}','Uniqlo','wool','L'),
+  ('a1000000-0000-0000-0000-000000000007','a0000000-0000-0000-0000-000000000001','a0000000-0000-0000-0000-000000000001/bluse-rosa.png','top','blouse','Rosa Bluse','{pink}','{spring,summer}',null,'viscose','S'),
   -- BOTTOM (Teil ..0008 ist die Lieblingsjeans, wird in zwei Outfits genutzt)
-  ('a1000000-0000-0000-0000-000000000008','a0000000-0000-0000-0000-000000000001','seed/anna/jeans-blau.png','bottom','jeans','Blaue Lieblingsjeans','{blue}','{spring,autumn,winter}','Levis','denim','29'),
-  ('a1000000-0000-0000-0000-000000000009','a0000000-0000-0000-0000-000000000001','seed/anna/jeans-schwarz.png','bottom','jeans','Schwarze Jeans','{black}','{autumn,winter}','Weekday','denim','29'),
-  ('a1000000-0000-0000-0000-00000000000a','a0000000-0000-0000-0000-000000000001','seed/anna/chino.png','bottom','trousers','Beige Chino','{beige}','{spring,summer}',null,'cotton','S'),
-  ('a1000000-0000-0000-0000-00000000000b','a0000000-0000-0000-0000-000000000001','seed/anna/rock.png','bottom','skirt','Schwarzer Rock','{black}','{summer}','Zara','viscose','S'),
-  ('a1000000-0000-0000-0000-00000000000c','a0000000-0000-0000-0000-000000000001','seed/anna/shorts.png','bottom','shorts','Jeansshorts','{blue}','{summer}',null,'denim','29'),
+  ('a1000000-0000-0000-0000-000000000008','a0000000-0000-0000-0000-000000000001','a0000000-0000-0000-0000-000000000001/jeans-blau.png','bottom','jeans','Blaue Lieblingsjeans','{blue}','{spring,autumn,winter}','Levis','denim','29'),
+  ('a1000000-0000-0000-0000-000000000009','a0000000-0000-0000-0000-000000000001','a0000000-0000-0000-0000-000000000001/jeans-schwarz.png','bottom','jeans','Schwarze Jeans','{black}','{autumn,winter}','Weekday','denim','29'),
+  ('a1000000-0000-0000-0000-00000000000a','a0000000-0000-0000-0000-000000000001','a0000000-0000-0000-0000-000000000001/chino.png','bottom','trousers','Beige Chino','{beige}','{spring,summer}',null,'cotton','S'),
+  ('a1000000-0000-0000-0000-00000000000b','a0000000-0000-0000-0000-000000000001','a0000000-0000-0000-0000-000000000001/rock.png','bottom','skirt','Schwarzer Rock','{black}','{summer}','Zara','viscose','S'),
+  ('a1000000-0000-0000-0000-00000000000c','a0000000-0000-0000-0000-000000000001','a0000000-0000-0000-0000-000000000001/shorts.png','bottom','shorts','Jeansshorts','{blue}','{summer}',null,'denim','29'),
   -- FULL_BODY (Kleid/Overall - belegt top+bottom gleichzeitig)
-  ('a1000000-0000-0000-0000-00000000000d','a0000000-0000-0000-0000-000000000001','seed/anna/kleid.png','full_body','dress','Sommerkleid','{blue}','{summer}',null,'linen','S'), -- ohne Farbe
-  ('a1000000-0000-0000-0000-00000000000e','a0000000-0000-0000-0000-000000000001','seed/anna/jumpsuit.png','full_body','jumpsuit','Schwarzer Jumpsuit','{black}','{spring,autumn}','Zara',null,'S'),
+  ('a1000000-0000-0000-0000-00000000000d','a0000000-0000-0000-0000-000000000001','a0000000-0000-0000-0000-000000000001/kleid.png','full_body','dress','Sommerkleid','{blue}','{summer}',null,'linen','S'),
+  ('a1000000-0000-0000-0000-00000000000e','a0000000-0000-0000-0000-000000000001','a0000000-0000-0000-0000-000000000001/jumpsuit.png','full_body','jumpsuit','Schwarzer Jumpsuit','{black}','{spring,autumn}','Zara',null,'S'),
   -- SHOES
-  ('a1000000-0000-0000-0000-00000000000f','a0000000-0000-0000-0000-000000000001','seed/anna/sneaker-weiss.png','shoes','sneakers','Weisse Sneaker','{white}','{spring,summer,autumn}','Adidas',null,'39'),
-  ('a1000000-0000-0000-0000-000000000010','a0000000-0000-0000-0000-000000000001','seed/anna/sneaker-schwarz.png','shoes','sneakers','Schwarze Sneaker','{black}','{spring,autumn}',null,null,'39'),
-  ('a1000000-0000-0000-0000-000000000011','a0000000-0000-0000-0000-000000000001','seed/anna/stiefel.png','shoes','boots','Braune Stiefel','{brown}','{autumn,winter}',null,'leather','39'),
-  ('a1000000-0000-0000-0000-000000000012','a0000000-0000-0000-0000-000000000001','seed/anna/boots.png','shoes','boots','Schwarze Boots','{blue}','{winter}','Dr Martens','leather','39'), -- ohne Farbe
-  ('a1000000-0000-0000-0000-000000000013','a0000000-0000-0000-0000-000000000001','seed/anna/sneaker-bunt.png','shoes','sneakers','Bunte Sneaker','{red,blue,yellow}','{summer}',null,null,'39');
+  ('a1000000-0000-0000-0000-00000000000f','a0000000-0000-0000-0000-000000000001','a0000000-0000-0000-0000-000000000001/sneaker-weiss.png','shoes','sneakers','Weisse Sneaker','{white}','{spring,summer,autumn}','Adidas',null,'39'),
+  ('a1000000-0000-0000-0000-000000000010','a0000000-0000-0000-0000-000000000001','a0000000-0000-0000-0000-000000000001/sneaker-schwarz.png','shoes','sneakers','Schwarze Sneaker','{black}','{spring,autumn}',null,null,'39'),
+  ('a1000000-0000-0000-0000-000000000011','a0000000-0000-0000-0000-000000000001','a0000000-0000-0000-0000-000000000001/stiefel.png','shoes','boots','Braune Stiefel','{brown}','{autumn,winter}',null,'leather','39'),
+  ('a1000000-0000-0000-0000-000000000012','a0000000-0000-0000-0000-000000000001','a0000000-0000-0000-0000-000000000001/boots.png','shoes','boots','Schwarze Boots','{black}','{winter}','Dr Martens','leather','39'),
+  ('a1000000-0000-0000-0000-000000000013','a0000000-0000-0000-0000-000000000001','a0000000-0000-0000-0000-000000000001/sneaker-bunt.png','shoes','sneakers','Bunte Sneaker','{pink,orange,blue,yellow}','{summer}',null,null,'39');
 
 -- ===========================================================================
 -- ANNAS OUTFITS
@@ -138,6 +138,6 @@ insert into public.outfit_items (outfit_id, layer, garment_id) values
 -- Nur 3 Teile, keine Outfits. Zweck: pruefen, dass Ben per RLS wirklich NUR
 -- seine eigenen Teile sieht und nicht Annas 19. Login: ben@test.local / password123
 insert into public.garments (id, user_id, image_path, layer, category, name, colors, seasons, brand, material, size_label) values
-  ('b1000000-0000-0000-0000-000000000001','b0000000-0000-0000-0000-000000000001','seed/ben/shirt.png','top','t_shirt','Graues Shirt','{grey}','{summer}',null,'cotton','L'),
-  ('b1000000-0000-0000-0000-000000000002','b0000000-0000-0000-0000-000000000001','seed/ben/jeans.png','bottom','jeans','Dunkle Jeans','{blue}','{autumn,winter}','Nudie','denim','32'),
-  ('b1000000-0000-0000-0000-000000000003','b0000000-0000-0000-0000-000000000001','seed/ben/sneaker.png','shoes','sneakers','Weisse Sneaker','{white}','{spring,summer}',null,null,'44');
+  ('b1000000-0000-0000-0000-000000000001','b0000000-0000-0000-0000-000000000001','b0000000-0000-0000-0000-000000000001/shirt.png','top','t_shirt','Graues Shirt','{grey}','{summer}',null,'cotton','L'),
+  ('b1000000-0000-0000-0000-000000000002','b0000000-0000-0000-0000-000000000001','b0000000-0000-0000-0000-000000000001/jeans.png','bottom','jeans','Dunkle Jeans','{blue}','{autumn,winter}','Nudie','denim','32'),
+  ('b1000000-0000-0000-0000-000000000003','b0000000-0000-0000-0000-000000000001','b0000000-0000-0000-0000-000000000001/sneaker.png','shoes','sneakers','Weisse Sneaker','{white}','{spring,summer}',null,null,'44');

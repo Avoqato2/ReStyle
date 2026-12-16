@@ -9,6 +9,9 @@ import {
   IonAccordion,
   IonItem,
   IonAccordionGroup,
+  IonLoading,
+  IonIcon,
+  IonText,
 } from '@ionic/angular';
 
 import { PhotoService } from '../../services/photo.service';
@@ -16,6 +19,20 @@ import { GarmentInput, GarmentService } from '../../supabase/services/garment.se
 import { AppButtonComponent } from '../../components/app-button/app-button.component';
 import { AppInputComponent } from '../../components/app-input/app-input.component';
 import { AppHeaderComponent } from '../../components/app-header/app-header.component';
+
+import { addIcons } from 'ionicons';
+import {
+  cameraReverse,
+  pricetags,
+  pricetag,
+  shapes,
+  leaf,
+  create,
+  layers,
+  colorPalette,
+  hardwareChip,
+  colorWand,
+} from 'ionicons/icons';
 
 import {
   GARMENT_CATEGORIES,
@@ -40,6 +57,9 @@ import { ActivatedRoute } from '@angular/router';
   styleUrls: ['./add-garment.page.scss'],
   standalone: true,
   imports: [
+    IonText,
+    IonIcon,
+    IonLoading,
     IonItem,
     IonLabel,
     IonContent,
@@ -123,6 +143,21 @@ export class AddGarmentPage {
   // Arrays für den späteren Supabase-Insert
   seasonsArray = computed(() => [...this.selectedSeasons()]);
   colorsArray = computed(() => [...this.selectedColors()]);
+
+  constructor() {
+    addIcons({
+      cameraReverse,
+      colorWand,
+      layers,
+      shapes,
+      leaf,
+      pricetag,
+      colorPalette,
+      hardwareChip,
+      create,
+      pricetags,
+    });
+  }
 
   async ionViewWillEnter() {
     const id = this.route.snapshot.paramMap.get('id');

@@ -13,8 +13,9 @@
 
 ion-text.noResults {
   display: block;
+  text-align: center;
   padding: 0 var(--rs-space-3);
-  color: var(--rs-color-text-secondary);
+  color: var(--rs-color-text-muted);
   font-size: var(--rs-font-size-md);
 }
 
@@ -106,3 +107,4 @@ ion-accordion div[slot="content"] ion-grid {
   margin-bottom: var(--rs-space-2);
   margin-top: var(--rs-space-2);
 }
+
