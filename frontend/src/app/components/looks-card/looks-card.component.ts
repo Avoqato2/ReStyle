@@ -12,7 +12,7 @@ export type LookCardItem = { layer: Enums<'garment_layer'>; url: string | null }
   styleUrls: ['./looks-card.component.scss'],
   imports: [IonText, IonIcon],
 })
-export class LookCardComponent {
+export class LooksCardComponent {
   name = input<string | null>();
   favorite = input(false);
   items = input<LookCardItem[]>([]);
