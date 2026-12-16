@@ -1,13 +1,84 @@
-<ion-header [translucent]="true">
-  <ion-toolbar>
-    <ion-title>Styling</ion-title>
-  </ion-toolbar>
-</ion-header>
-
 <ion-content [fullscreen]="true">
-  <ion-header collapse="condense">
-    <ion-toolbar>
-      <ion-title size="large">Styling</ion-title>
-    </ion-toolbar>
-  </ion-header>
+  <div class="styling">
+    <h1 class="styling-headline">{{ headline() }}</h1>
+
+    <div class="styling-stage">
+      <div class="styling-look">
+        <!-- Jacke liegt über dem Top, zugeschnitten auf die linke Hälfte -->
+        <div class="styling-upper" [class.styling-upper--tall]="!bottomVisible()">
+          <ng-container *ngTemplateOutlet="row; context: { $implicit: 'top' }" />
+          <ng-container *ngTemplateOutlet="row; context: { $implicit: 'outer' }" />
+        </div>
+        @if (bottomVisible()) {
+          <ng-container *ngTemplateOutlet="row; context: { $implicit: 'bottom' }" />
+        }
+        <ng-container *ngTemplateOutlet="row; context: { $implicit: 'shoes' }" />
+      </div>
+
+      <div class="styling-toggle" role="group" aria-label="Was swipen?">
+        <button
+          type="button"
+          class="styling-toggle__option"
+          [class.styling-toggle__option--active]="mode() === 'outerShoes'"
+          [attr.aria-pressed]="mode() === 'outerShoes'"
+          aria-label="Jacke und Schuhe swipen"
+          (click)="setMode('outerShoes')">
+          <span class="styling-toggle__icon styling-toggle__icon--jacket-shoes"></span>
+        </button>
+        <button
+          type="button"
+          class="styling-toggle__option"
+          [class.styling-toggle__option--active]="mode() === 'topBottom'"
+          [attr.aria-pressed]="mode() === 'topBottom'"
+          aria-label="Oberteil und Hose swipen"
+          (click)="setMode('topBottom')">
+          <span class="styling-toggle__icon styling-toggle__icon--shirt"></span>
+          <span class="styling-toggle__icon styling-toggle__icon--plus"></span>
+          <span class="styling-toggle__icon styling-toggle__icon--pants"></span>
+        </button>
+      </div>
+    </div>
+
+    <app-button class="styling-apply" size="small" [disabled]="true">Look übernehmen</app-button>
+  </div>
 </ion-content>
+
+<ng-template #row let-row>
+  <div class="styling-row" [attr.data-row]="row" [class.styling-row--active]="isActive(row)">
+    @if (slidesFor(row).length) {
+      <swiper-container
+        #swiper
+        slides-per-view="2.1"
+        space-between="24"
+        centered-slides="true"
+        [attr.data-row]="row"
+        [initialSlide]="selectedIndex(row)"
+        [allowTouchMove]="isActive(row)"
+        (swiperslidechange)="onSlideChange(row, $any($event).detail[0].activeIndex)">
+        @for (garment of slidesFor(row); track garment?.id ?? 'none') {
+          <swiper-slide>
+            @if (!garment) {
+              <div class="styling-none">ohne Jacke</div>
+            } @else if (garment.imageUrl) {
+              <img
+                class="styling-image"
+                [src]="garment.imageUrl"
+                [alt]="garment.name ?? categoryLabels[garment.category]"
+                loading="lazy" />
+            } @else {
+              <div
+                class="styling-placeholder"
+                role="img"
+                [attr.aria-label]="garment.name ?? categoryLabels[garment.category]"></div>
+            }
+          </swiper-slide>
+        }
+      </swiper-container>
+    } @else {
+      <div class="styling-empty">
+        <p>{{ emptyLabel(row) }}</p>
+        <app-button size="small" routerLink="/add-garment">Teil hinzufügen</app-button>
+      </div>
+    }
+  </div>
+</ng-template>

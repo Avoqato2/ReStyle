@@ -1,0 +1,223 @@
+// Ebenen-Höhen relativ zur Bildschirmhöhe (Figma-Frame 874 px: 180 / 220 / 80 px)
+$upper-height: 21dvh;
+$bottom-height: 25dvh;
+$shoes-height: 9dvh;
+
+.styling {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  padding-bottom: var(--rs-space-4);
+}
+
+.styling-headline {
+  margin: var(--rs-space-6) var(--rs-space-4) var(--rs-space-4);
+  font-family: var(--rs-font-heading);
+  font-size: var(--rs-font-size-llg);
+  font-weight: var(--rs-font-weight-bold);
+  line-height: var(--rs-line-height-lg);
+  color: var(--rs-color-text-primary);
+  text-align: center;
+}
+
+.styling-stage {
+  position: relative;
+  flex: 1;
+
+  // Rechter Rand blendet aus (Figma: Verlauf hinter dem Toggle)
+  &::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 34%;
+    background: linear-gradient(to right, transparent, var(--rs-color-bg-canvas) 94%);
+    pointer-events: none;
+    z-index: 3;
+  }
+}
+
+.styling-look {
+  display: flex;
+  flex-direction: column;
+}
+
+// Top und Jacke liegen übereinander; Jacke oben
+.styling-upper {
+  position: relative;
+  height: $upper-height;
+  z-index: 2;
+
+  &--tall {
+    height: calc(#{$upper-height} + #{$bottom-height} - var(--rs-space-8));
+  }
+
+  .styling-row {
+    position: absolute;
+    inset: 0;
+  }
+}
+
+.styling-row {
+  &[data-row='outer'] {
+    z-index: 1;
+
+    // Inaktive Jacke darf Wischen nicht abfangen: Gesten gehen an das Top darunter
+    &:not(.styling-row--active) {
+      pointer-events: none;
+    }
+
+    swiper-slide.swiper-slide-active .styling-image {
+      clip-path: inset(0 50% 0 0);
+    }
+  }
+
+  &[data-row='bottom'] {
+    height: $bottom-height;
+    margin-top: calc(-1 * var(--rs-space-8));
+  }
+
+  &[data-row='shoes'] {
+    height: $shoes-height;
+    margin-top: var(--rs-space-2);
+  }
+
+  // Nur aktive Ebenen zeigen ihre Nachbarn
+  &:not(.styling-row--active) swiper-slide:not(.swiper-slide-active) {
+    visibility: hidden;
+  }
+
+  &:not(.styling-row--active) .styling-none {
+    visibility: hidden;
+  }
+}
+
+swiper-container {
+  height: 100%;
+}
+
+swiper-slide {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+}
+
+.styling-image {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.styling-placeholder {
+  width: 70%;
+  height: 80%;
+  border-radius: var(--rs-radius-lg);
+  background: var(--rs-color-bg-subtle);
+}
+
+// „ohne Jacke“ belegt die linke Hälfte, wo sonst die Jacke liegt
+.styling-none {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 50%;
+  height: 80%;
+  margin-right: auto;
+  border: var(--rs-border-width) dashed var(--rs-color-border-subtle);
+  border-radius: var(--rs-radius-lg);
+  font-size: var(--rs-font-size-xs);
+  line-height: var(--rs-line-height-xs);
+  color: var(--rs-color-text-muted);
+  text-align: center;
+}
+
+.styling-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--rs-space-2);
+  height: 100%;
+  padding: 0 var(--rs-space-4);
+  font-size: var(--rs-font-size-sm);
+  line-height: var(--rs-line-height-sm);
+  color: var(--rs-color-text-muted);
+  text-align: center;
+
+  p {
+    margin: 0;
+  }
+}
+
+// Senkrechter Pill-Schalter rechts
+.styling-toggle {
+  position: absolute;
+  right: var(--rs-space-8);
+  bottom: var(--rs-space-6);
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  gap: var(--rs-space-1);
+  padding: var(--rs-space-1);
+  border: var(--rs-border-width) solid var(--rs-color-border-default);
+  border-radius: var(--rs-radius-full);
+  background: var(--rs-color-bg-subtle);
+
+  &__option {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--rs-space-1);
+    padding: var(--rs-space-3) var(--rs-space-2);
+    border: none;
+    border-radius: var(--rs-radius-full);
+    background: transparent;
+    color: var(--rs-color-icon-secondary);
+
+    &--active {
+      background: var(--rs-color-border-default);
+      color: var(--rs-color-bg-canvas);
+    }
+  }
+
+  // Icons per Maske, damit die Farbe dem Zustand folgt (Maße = SVG-Maße aus Figma)
+  &__icon {
+    display: block;
+    background-color: currentColor;
+    mask-repeat: no-repeat;
+    mask-position: center;
+    mask-size: contain;
+
+    &--jacket-shoes {
+      width: 46px;
+      height: 87px;
+      mask-image: url('/assets/icon/styling/jacket-shoes.svg');
+    }
+
+    &--shirt {
+      width: 43px;
+      height: 43px;
+      mask-image: url('/assets/icon/styling/shirt.svg');
+    }
+
+    &--plus {
+      width: 18px;
+      height: 21px;
+      mask-image: url('/assets/icon/styling/plus.svg');
+    }
+
+    &--pants {
+      width: 43px;
+      height: 43px;
+      mask-image: url('/assets/icon/styling/pants.svg');
+    }
+  }
+}
+
+.styling-apply {
+  align-self: center;
+  margin-top: var(--rs-space-4);
+}
