@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 
 import { SUPABASE_CLIENT } from '../supabase.client';
 import { OutfitService, type Outfit, type OutfitWithStatus } from '../services/outfit.service';
+import { describe, expect, it, vi } from 'vitest';
 
 type Result = { data: unknown; error: unknown };
 
@@ -58,7 +59,9 @@ describe('OutfitService', () => {
       await expect(service.getAll()).resolves.toEqual(outfits);
 
       expect(client.from).toHaveBeenCalledWith('outfits');
-      expect(calls.find((c) => c.method === 'select')?.args).toEqual(['*, is_complete']);
+      expect(calls.find((c) => c.method === 'select')?.args).toEqual([
+      '*, is_complete, outfit_items(layer, garment:garments(id, image_path))',
+      ]);
       expect(calls.filter((c) => c.method === 'order').map((c) => c.args)).toEqual([
         ['favorite', { ascending: false }],
         ['created_at', { ascending: false }],
