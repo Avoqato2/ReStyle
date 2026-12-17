@@ -59,8 +59,18 @@ jobs:
           supabase db start
           supabase db reset
 
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+
+      - name: Check + Test Edge Functions
+        working-directory: backend/supabase/functions
+        run: |
+          deno check
+          deno task test
+
   deploy:
-    name: Deploy to Supabase
+    name: Deploy DB + Functions
     needs: [ detect-changes, validate ]
     if: >-
       github.ref == 'refs/heads/main'
@@ -84,3 +94,4 @@ jobs:
         run: |
           supabase link --project-ref $SUPABASE_PROJECT_ID
           supabase db push --remote --yes
+          supabase functions deploy
