@@ -1,0 +1,17 @@
+<!-- eslint-disable @angular-eslint/template/interactive-supports-focus -->
+<div class="lookCard" role="button" (click)="cardClick.emit()">
+  <ion-icon
+    class="favoriteIcon"
+    [name]="favorite() ? 'heart' : 'heart-outline'"
+    [attr.aria-label]="favorite() ? 'Aus Favoriten entfernen' : 'Als Favorit markieren'"
+    role="button"
+    (click)="onFavoriteClick($event)"></ion-icon>
+
+  <div class="collage">
+    @for (item of visibleItems(); track item.layer) {
+      <img [class]="item.layer" [src]="item.url" [alt]="item.layer" />
+    }
+  </div>
+
+  <ion-text class="lookName">{{ name() || 'Unbenannter Look' }}</ion-text>
+</div>
