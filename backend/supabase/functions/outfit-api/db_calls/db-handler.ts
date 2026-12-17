@@ -13,7 +13,6 @@ export async function db_garments(superbase: SupabaseClient, seasons: ISeason[])
     let garments = await get_user_garments(superbase);
     const missingAll = check_complete(group_Wardrobe(garments));
     if (missingAll.length) {
-        console.log(`Wardrobe is missing garments in Layer: ${missingAll}`);
         return {ok: false, missing: missingAll};
     }
     const wardrobe = group_Wardrobe(filterBySeasons(garments, seasons));

@@ -1,5 +1,6 @@
 import {withSupabase} from '@supabase/server';
 
+import {ai_error_response} from "./ai_calls/ai-errors.ts";
 import {outfit_request} from "./types_index.ts";
 import {db_garments} from "./db_calls/db-handler.ts";
 import {ai_api_request} from "./ai_calls/ai-outfit-rec.ts";
@@ -10,7 +11,7 @@ export default{
     fetch: withSupabase({auth: 'user'}, async (_req, ctx)=>{
         try{
             // 1. Checking the Users input
-            const parsed = outfit_request.safeParse(await _req.json());
+            const parsed = outfit_request.safeParse(await _req.json().catch(() => null));
             if (!parsed.success) {
                 console.log(parsed.error);
                 return Response.json({ error: 'invalid_input' }, { status: 400 });
@@ -31,7 +32,8 @@ export default{
             return Response.json({ filters });
         } catch(error){
             console.error('outfit-api:', error);   // Details nur ins Log
-            return Response.json({ error: 'internal_error' }, { status: 500 });
+            return ai_error_response(error)
+                ?? Response.json({ error: 'internal_error' }, { status: 500 });
         }
     }),
 };

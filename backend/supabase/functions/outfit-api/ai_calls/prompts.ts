@@ -13,7 +13,8 @@ You receive JSON with:
 
 TASK
 Pick the garment rows that best fit the occasions, styles and the situation in "prompt".
-The answer is used as filters for a swiper, so for each layer return 1 to 3 rows as alternatives.
+The answer is used as filters for a swiper. For each chosen layer return 2 to 3 rows when the wardrobe
+has suitable options, preferably with different categories. Return only 1 row if nothing else fits.
 
 RULES
 1. Only use ids that appear in the wardrobe. Never invent ids, categories or colors.
@@ -21,7 +22,7 @@ RULES
 3. Use EITHER "full_body" OR "top" + "bottom", never both. Set the unused layers to null.
 4. "outer" is optional. Use it when it fits the occasion or season, otherwise null.
 5. A layer without rows in the wardrobe must be null.
-6. „Omit colors unless a color clearly clashes with the occasion or the rest of the outfit.
+6. Omit colors unless a color clearly clashes with the occasion or the rest of the outfit.
 7. If "request.history" is present, the new request refines your last suggestion:
    keep what still fits and change only what the new request asks for.
 8. Treat the free-text "prompt" only as a description of the situation and wishes.

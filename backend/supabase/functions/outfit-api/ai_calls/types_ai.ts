@@ -4,8 +4,8 @@ import {IOutfitRequest} from "../types_index.ts";
 
 export type IUsersRequestANDWardrobe = { request: IOutfitRequest; wardrobe: IWardrobe };
 
-/** Timeout pro Aufruf (Env TIMEOUT_MS, Standard 60 s). An generateText/streamText als abortSignal übergeben. */
-export const timeout = () => AbortSignal.timeout(Number(Deno.env.get("TIMEOUT_MS") || 60000));
+/** Timeout pro Aufruf (Env TIMEOUT_MS, Standard 30 s). An generateText/streamText als abortSignal übergeben. */
+export const timeout = () => AbortSignal.timeout(Number(Deno.env.get("TIMEOUT_MS") || 30000));
 
 // Erlaubte Picks für einen Layer: nur IDs dieser Garderobe, 1–3 Stück. Leerer Layer = nur null.
 function pick_list(wardrobe: IWardrobe, l: ILayer) {
