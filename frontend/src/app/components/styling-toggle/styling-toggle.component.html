@@ -1,0 +1,30 @@
+<div class="styling-toggle" role="group" aria-label="Was swipen?">
+  <button
+    type="button"
+    class="styling-toggle__option"
+    [class.styling-toggle__option--active]="mode() === 'outerShoes'"
+    [attr.aria-pressed]="mode() === 'outerShoes'"
+    aria-label="Jacke und Schuhe swipen"
+    (click)="select('outerShoes')">
+    <span
+      class="styling-toggle__icon styling-toggle__icon--jacket-shoes"
+      style="--icon: url('assets/icon/styling/jacket-shoes.svg')"></span>
+  </button>
+  <button
+    type="button"
+    class="styling-toggle__option"
+    [class.styling-toggle__option--active]="mode() === 'topBottom'"
+    [attr.aria-pressed]="mode() === 'topBottom'"
+    aria-label="Oberteil und Hose swipen"
+    (click)="select('topBottom')">
+    <span
+      class="styling-toggle__icon styling-toggle__icon--shirt"
+      style="--icon: url('assets/icon/styling/shirt.svg')"></span>
+    <span
+      class="styling-toggle__icon styling-toggle__icon--plus"
+      style="--icon: url('assets/icon/styling/plus.svg')"></span>
+    <span
+      class="styling-toggle__icon styling-toggle__icon--pants"
+      style="--icon: url('assets/icon/styling/pants.svg')"></span>
+  </button>
+</div>
