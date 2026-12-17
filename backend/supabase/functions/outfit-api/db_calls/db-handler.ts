@@ -22,7 +22,7 @@ export async function db_garments(superbase: SupabaseClient, seasons: ISeason[])
     return { ok: true, wardrobe: remove_bottom_or_top(wardrobe) };
 }
 
-async function get_user_garments(superbase: SupabaseClient): Promise<IGarmentRow[]> {
+export async function get_user_garments(superbase: SupabaseClient): Promise<IGarmentRow[]> {
     const { data, error } = await superbase.from('garments').select('layer, category, seasons, colors');
 
     if(error)throw error;
@@ -37,11 +37,11 @@ async function get_user_garments(superbase: SupabaseClient): Promise<IGarmentRow
     return parsed.data;
 }
 
-function filterBySeasons(garments: IGarmentRow[], seasons: ISeason[]): IGarmentRow[] {
+export function filterBySeasons(garments: IGarmentRow[], seasons: ISeason[]): IGarmentRow[] {
     if (!seasons.length) return garments;                    // nichts gewählt = alle
     return garments.filter((g) => g.seasons.some((s) => seasons.includes(s)));
 }
-function check_complete(wardrobe: IWardrobe): ILayer[] {
+export function check_complete(wardrobe: IWardrobe): ILayer[] {
     const missing: ILayer[] = [];
     if (!wardrobe.shoes.length) missing.push('shoes');
     if (!wardrobe.full_body.length) {
@@ -51,7 +51,7 @@ function check_complete(wardrobe: IWardrobe): ILayer[] {
     return missing;
 }
 
-function group_Wardrobe(garments: IGarmentRow[]) {
+export function group_Wardrobe(garments: IGarmentRow[]) {
     const groups = new Map<string, { layer: ILayer; category: ICategory; seasons: ISeason[]; colors: Set<IColor> }>();
 
     for (const g of garments) {
@@ -70,7 +70,7 @@ function group_Wardrobe(garments: IGarmentRow[]) {
     return result;
 }
 
-function remove_bottom_or_top(wardrobe: IWardrobe): IWardrobe {
+export function remove_bottom_or_top(wardrobe: IWardrobe): IWardrobe {
     if (wardrobe.top.length && wardrobe.bottom.length) return wardrobe;
     return { ...wardrobe, top: [], bottom: [] };
 }

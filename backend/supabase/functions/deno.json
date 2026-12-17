@@ -6,5 +6,8 @@
     "zod": "npm:zod@4.6.7",
     "ai": "npm:ai@7.1.5",
     "@ai-sdk/google": "npm:@ai-sdk/google@4.0.139"
+  },
+  "tasks": {
+  "test": "deno test --allow-sys=hostname tests/"
   }
 }

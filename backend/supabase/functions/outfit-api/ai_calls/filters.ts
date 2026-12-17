@@ -13,7 +13,7 @@ export function picks_to_filters(answer: IAiAnswer, wardrobe: IWardrobe, seasons
     return filters;
 }
 
-function layer_filter(l: ILayer, picks: IPick[] | null, wardrobe: IWardrobe, seasons: ISeason[]): IGarmentFilter | null {
+export function layer_filter(l: ILayer, picks: IPick[] | null, wardrobe: IWardrobe, seasons: ISeason[]): IGarmentFilter | null {
     if (!picks?.length) return null;
     const categories = new Set<ICategory>();
     const colors = new Set<IColor>();
