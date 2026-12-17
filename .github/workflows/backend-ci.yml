@@ -39,7 +39,7 @@ jobs:
               - 'backend/supabase/**'
 
   validate:
-    name: Validate Backend
+    name: Validate Migrations
     needs: detect-changes
     # Führt das Setup und den Test NUR aus, wenn das Backend geändert wurde
     if: needs.detect-changes.outputs.backend == 'true'
