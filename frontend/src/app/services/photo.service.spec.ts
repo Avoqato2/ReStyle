@@ -1,6 +1,4 @@
 import { TestBed } from '@angular/core/testing';
-import { Camera } from '@capacitor/camera';
-import { removeBackground } from '@imgly/background-removal';
 import { describe, beforeEach, it, expect, vi } from 'vitest';
 import { PhotoService, findOpaqueBounds } from './photo.service';
 
@@ -21,33 +19,32 @@ function pixels(width: number, height: number, opaque: [number, number][], alpha
 
 describe('PhotoService', () => {
   let service: PhotoService;
+  let removeSpy: ReturnType<typeof vi.spyOn>;
 
   beforeEach(() => {
-    vi.clearAllMocks();
-    // Abbruch nach removeBackground: WebP-Konvertierung ist in jsdom nicht verfügbar
-    vi.mocked(removeBackground).mockRejectedValue(new Error('stop'));
     TestBed.configureTestingModule({});
     service = TestBed.inject(PhotoService);
+    // Abbruch nach removeBackground: WebP-Konvertierung ist in jsdom nicht verfügbar
+    removeSpy = vi.spyOn(service, 'removeImageBackground').mockRejectedValue(new Error('stop'));
   });
 
   it('should be created', () => {
     expect(service).toBeTruthy();
   });
 
-  it('uses converted uri when webPath is missing (Android)', async () => {
-    vi.mocked(Camera.takePhoto).mockResolvedValue({
-      uri: '/data/user/0/com.restyle.app/cache/PIC.jpg',
-    } as never);
+  it('uses uri when webPath is missing (Android)', async () => {
+    vi.spyOn(service, 'takePhoto').mockResolvedValue({ uri: 'file:///cache/PIC.jpg' } as never);
 
     await expect(service.captureGarmentImage()).rejects.toThrow('stop');
-    expect(removeBackground).toHaveBeenCalledWith('converted:/data/user/0/com.restyle.app/cache/PIC.jpg');
+    // Im Web gibt Capacitor.convertFileSrc die uri unverändert zurück.
+    expect(removeSpy).toHaveBeenCalledWith('file:///cache/PIC.jpg');
   });
 
   it('throws when neither webPath nor uri is returned', async () => {
-    vi.mocked(Camera.takePhoto).mockResolvedValue({} as never);
+    vi.spyOn(service, 'takePhoto').mockResolvedValue({} as never);
 
     await expect(service.captureGarmentImage()).rejects.toThrow('Kein Foto erhalten');
-    expect(removeBackground).not.toHaveBeenCalled();
+    expect(removeSpy).not.toHaveBeenCalled();
   });
 });
 

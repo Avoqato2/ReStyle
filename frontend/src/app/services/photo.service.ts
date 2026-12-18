@@ -38,15 +38,23 @@ export function findOpaqueBounds(
 export class PhotoService {
   // Kamera → Hintergrund weg → zuschneiden und einheitlich skalieren → WebP-Blob
   async captureGarmentImage(): Promise<Blob> {
-    const photo = await Camera.takePhoto({ quality: 85 });
-    const png = await removeBackground(this.toWebPath(photo));
+    const photo = await this.takePhoto();
+    const png = await this.removeImageBackground(this.toWebPath(photo));
     return this.normalizeGarment(png);
   }
 
   async captureAvatar(): Promise<Blob> {
-    const photo = await Camera.takePhoto({ quality: 85 });
+    const photo = await this.takePhoto();
     const response = await fetch(this.toWebPath(photo));
     return this.convertBlobToWebp(await response.blob(), 0.8, AVATAR_MAX_SIZE);
+  }
+
+  takePhoto(): Promise<MediaResult> {
+    return Camera.takePhoto({ quality: 85 });
+  }
+
+  removeImageBackground(source: string): Promise<Blob> {
+    return removeBackground(source);
   }
 
   // Android liefert teils nur uri (file:// bzw. content://), die WebView braucht eine ladbare URL.
