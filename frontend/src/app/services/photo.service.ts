@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
-import { Camera } from '@capacitor/camera';
+import { Camera, MediaResult } from '@capacitor/camera';
+import { Capacitor } from '@capacitor/core';
 import { removeBackground } from '@imgly/background-removal';
 
 const AVATAR_MAX_SIZE = 512;
@@ -38,20 +39,23 @@ export class PhotoService {
   // Kamera → Hintergrund weg → zuschneiden und einheitlich skalieren → WebP-Blob
   async captureGarmentImage(): Promise<Blob> {
     const photo = await Camera.takePhoto({ quality: 85 });
-    if (!photo.webPath) {
-      throw new Error('Kein Foto erhalten');
-    }
-    const png = await removeBackground(photo.webPath);
+    const png = await removeBackground(this.toWebPath(photo));
     return this.normalizeGarment(png);
   }
 
   async captureAvatar(): Promise<Blob> {
     const photo = await Camera.takePhoto({ quality: 85 });
-    if (!photo.webPath) {
+    const response = await fetch(this.toWebPath(photo));
+    return this.convertBlobToWebp(await response.blob(), 0.8, AVATAR_MAX_SIZE);
+  }
+
+  // Android liefert teils nur uri (file:// bzw. content://), die WebView braucht eine ladbare URL.
+  private toWebPath(photo: MediaResult): string {
+    const path = photo.webPath ?? (photo.uri ? Capacitor.convertFileSrc(photo.uri) : undefined);
+    if (!path) {
       throw new Error('Kein Foto erhalten');
     }
-    const response = await fetch(photo.webPath);
-    return this.convertBlobToWebp(await response.blob(), 0.8, AVATAR_MAX_SIZE);
+    return path;
   }
 
   // Transparenten Rand abschneiden und auf einheitliche Größe mit gleichem Rand bringen.
