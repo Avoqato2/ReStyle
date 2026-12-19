@@ -1,4 +1,5 @@
 import type { Garment } from '../../supabase/services/garment.service';
+import type { OutfitItem, OutfitItemInput } from '../../supabase/services/outfit.service';
 
 export type StylingMode = 'outerShoes' | 'topBottom';
 export type StylingRow = 'outer' | 'top' | 'bottom' | 'shoes';
@@ -57,4 +58,40 @@ export function reselect(prev: StylingSlides, prevSelection: StylingSelection, n
     return index < 0 ? 0 : index;
   };
   return { outer: indexIn('outer'), top: indexIn('top'), bottom: indexIn('bottom'), shoes: indexIn('shoes') };
+}
+
+// DB-Layer → Swiper-Ebene (Kleider liegen in der Top-Ebene)
+const ROW_OF_LAYER: Record<OutfitItem['layer'], StylingRow> = {
+  outer: 'outer',
+  top: 'top',
+  full_body: 'top',
+  bottom: 'bottom',
+  shoes: 'shoes',
+};
+
+// Gespeichertes Outfit → Auswahl. Fehlt ein Teil (z. B. gelöscht), bleibt die Ebene auf 0.
+export function selectionFromItems(
+  slides: StylingSlides,
+  items: Pick<OutfitItem, 'layer' | 'garment_id'>[],
+): StylingSelection {
+  const selection = { ...INITIAL_SELECTION };
+  for (const item of items) {
+    const row = ROW_OF_LAYER[item.layer];
+    const index = slides[row].findIndex((g) => g?.id === item.garment_id);
+    if (index >= 0) {
+      selection[row] = index;
+    }
+  }
+  return selection;
+}
+
+// Auswahl → zu speichernde Items: ohne „ohne Jacke“, ohne Hose unter einem Kleid, ohne leere Ebenen.
+export function itemsFromSelection(slides: StylingSlides, selection: StylingSelection): OutfitItemInput[] {
+  const rows: StylingRow[] = showsBottom(slides, selection)
+    ? ['outer', 'top', 'bottom', 'shoes']
+    : ['outer', 'top', 'shoes'];
+  return rows
+    .map((row) => selectedGarment(slides, selection, row))
+    .filter((g): g is StylingGarment => g !== null)
+    .map((g) => ({ layer: g.layer, garment_id: g.id }));
 }

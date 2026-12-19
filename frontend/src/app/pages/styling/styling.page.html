@@ -24,7 +24,9 @@
       <app-styling-toggle class="styling-toggle" [mode]="mode()" (modeChange)="setMode($event)" />
     </div>
 
-    <app-button class="styling-apply" size="small" [disabled]="true">Look übernehmen</app-button>
+    <app-button class="styling-apply" size="small" [disabled]="!canApply()" (click)="applyLook()">
+      Look übernehmen
+    </app-button>
   </div>
 </ion-content>
 

@@ -29,7 +29,7 @@ type OutfitInsert = TablesInsert<'outfits'>;
 type OutfitUpdate = TablesUpdate<'outfits'>;
 
 // Beim Speichern werden nur Layer und Kleidungsstück an die Datenbankfunktion übergeben.
-type OutfitItemInput = {
+export type OutfitItemInput = {
   layer: OutfitItem['layer'];
   garment_id: OutfitItem['garment_id'];
 };

@@ -36,8 +36,8 @@ describe('PhotoService', () => {
     vi.spyOn(service, 'takePhoto').mockResolvedValue({ uri: 'file:///cache/PIC.jpg' } as never);
 
     await expect(service.captureGarmentImage()).rejects.toThrow('stop');
-    // Im Web gibt Capacitor.convertFileSrc die uri unverändert zurück.
-    expect(removeSpy).toHaveBeenCalledWith('file:///cache/PIC.jpg');
+    // convertFileSrc ist oben gemockt und präfixt die uri: Beweis, dass die uri konvertiert wird.
+    expect(removeSpy).toHaveBeenCalledWith('converted:file:///cache/PIC.jpg');
   });
 
   it('throws when neither webPath nor uri is returned', async () => {

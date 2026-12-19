@@ -1,8 +1,10 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
+import { NavController, ToastController } from '@ionic/angular';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { StylingPage } from './styling.page';
 import { GarmentService, type Garment } from '../../supabase/services/garment.service';
+import { OutfitService } from '../../supabase/services/outfit.service';
 
 function g(id: string, layer: Garment['layer'], imagePath = `${id}.jpg`): Garment {
   return {
@@ -27,16 +29,42 @@ describe('StylingPage', () => {
   let component: StylingPage;
   let fixture: ComponentFixture<StylingPage>;
   let garmentServiceMock: Record<'getAll' | 'getImageUrls', ReturnType<typeof vi.fn>>;
+  let outfitServiceMock: Record<'getById' | 'getItems' | 'saveItems', ReturnType<typeof vi.fn>>;
+  let navMock: { back: ReturnType<typeof vi.fn> };
+  let toastMock: { create: ReturnType<typeof vi.fn> };
+  let route: { snapshot: { queryParamMap: ReturnType<typeof convertToParamMap> } };
+
+  // Simuliert das Betreten der (gecachten) Tab-Seite mit Query-Params
+  async function enter(params: Record<string, string>): Promise<void> {
+    route.snapshot.queryParamMap = convertToParamMap(params);
+    await component.ionViewWillEnter();
+    fixture.detectChanges();
+  }
 
   beforeEach(async () => {
     garmentServiceMock = {
       getAll: vi.fn().mockResolvedValue([]),
       getImageUrls: vi.fn().mockResolvedValue({}),
     };
+    outfitServiceMock = {
+      getById: vi.fn().mockResolvedValue({ id: 'o1' }),
+      getItems: vi.fn().mockResolvedValue([]),
+      saveItems: vi.fn().mockResolvedValue(undefined),
+    };
+    navMock = { back: vi.fn() };
+    toastMock = { create: vi.fn().mockResolvedValue({ present: vi.fn() }) };
+    route = { snapshot: { queryParamMap: convertToParamMap({}) } };
 
     await TestBed.configureTestingModule({
       imports: [StylingPage],
-      providers: [provideRouter([]), { provide: GarmentService, useValue: garmentServiceMock }],
+      providers: [
+        provideRouter([]),
+        { provide: GarmentService, useValue: garmentServiceMock },
+        { provide: OutfitService, useValue: outfitServiceMock },
+        { provide: ActivatedRoute, useValue: route },
+        { provide: NavController, useValue: navMock },
+        { provide: ToastController, useValue: toastMock },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(StylingPage);
@@ -99,6 +127,72 @@ describe('StylingPage', () => {
     fixture.detectChanges();
     expect(component.hasJacket()).toBe(true);
     expect(upper().classList).toContain('styling-upper--with-jacket');
+  });
+
+  describe('edit mode (?outfit=<id>)', () => {
+    beforeEach(() => {
+      garmentServiceMock.getAll.mockResolvedValue([g('t1', 'top'), g('t2', 'top'), g('s1', 'shoes')]);
+      outfitServiceMock.getItems.mockResolvedValue([
+        { outfit_id: 'o1', layer: 'top', garment_id: 't2' },
+        { outfit_id: 'o1', layer: 'shoes', garment_id: 's1' },
+      ]);
+    });
+
+    it('preselects the outfit from ?outfit and enables "Look übernehmen"', async () => {
+      await enter({ outfit: 'o1' });
+      expect(outfitServiceMock.getItems).toHaveBeenCalledWith('o1');
+      expect(component.selectedIndex('top')).toBe(1);
+      expect(component.canApply()).toBe(true);
+    });
+
+    it('leaves edit mode when entered again without ?outfit', async () => {
+      await enter({ outfit: 'o1' });
+      await enter({});
+      expect(component.editingOutfitId()).toBeNull();
+      expect(component.canApply()).toBe(false);
+    });
+
+    it('shows a toast and stays in normal mode for an unknown outfit', async () => {
+      outfitServiceMock.getById.mockResolvedValue(null);
+      await enter({ outfit: 'x' });
+      expect(toastMock.create).toHaveBeenCalledWith(
+        expect.objectContaining({ message: 'Outfit konnte nicht geladen werden', color: 'danger' }),
+      );
+      expect(component.editingOutfitId()).toBeNull();
+    });
+
+    it('replaces the outfit items and navigates back on apply', async () => {
+      await enter({ outfit: 'o1' });
+      component.onSlideChange('top', 0);
+      await component.applyLook();
+      expect(outfitServiceMock.saveItems).toHaveBeenCalledWith('o1', [
+        { layer: 'top', garment_id: 't1' },
+        { layer: 'shoes', garment_id: 's1' },
+      ]);
+      expect(navMock.back).toHaveBeenCalled();
+    });
+
+    it('saves only once on double tap', async () => {
+      await enter({ outfit: 'o1' });
+      let finish!: () => void;
+      outfitServiceMock.saveItems.mockReturnValue(new Promise<void>((resolve) => (finish = resolve)));
+      const first = component.applyLook();
+      const second = component.applyLook();
+      finish();
+      await Promise.all([first, second]);
+      expect(outfitServiceMock.saveItems).toHaveBeenCalledTimes(1);
+    });
+
+    it('shows a toast and stays on the page when saving fails', async () => {
+      await enter({ outfit: 'o1' });
+      outfitServiceMock.saveItems.mockRejectedValue(new Error('x'));
+      await component.applyLook();
+      expect(toastMock.create).toHaveBeenCalledWith(
+        expect.objectContaining({ message: 'Look konnte nicht gespeichert werden', color: 'danger' }),
+      );
+      expect(navMock.back).not.toHaveBeenCalled();
+      expect(component.canApply()).toBe(true);
+    });
   });
 
   describe('swiper sync', () => {
