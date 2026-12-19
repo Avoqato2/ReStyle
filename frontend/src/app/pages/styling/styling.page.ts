@@ -9,10 +9,11 @@ import {
   viewChildren,
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
-import { RouterLink } from '@angular/router';
-import { IonContent, IonRouterOutlet } from '@ionic/angular';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import { IonContent, IonRouterOutlet, NavController, ToastController } from '@ionic/angular';
 
 import { GarmentService } from '../../supabase/services/garment.service';
+import { OutfitService } from '../../supabase/services/outfit.service';
 import { AppButtonComponent } from '../../components/app-button/app-button.component';
 import { StylingToggleComponent } from '../../components/styling-toggle/styling-toggle.component';
 import { CATEGORY_LABELS } from '../add-garment/garment.constants';
@@ -20,8 +21,10 @@ import {
   buildSlides,
   INITIAL_SELECTION,
   isRowActive,
+  itemsFromSelection,
   reselect,
   selectedGarment,
+  selectionFromItems,
   showsBottom,
   type StylingGarment,
   type StylingMode,
@@ -66,6 +69,10 @@ const EMPTY_LABELS: Record<Exclude<StylingRow, 'outer'>, string> = {
 export class StylingPage {
   private routerOutlet = inject(IonRouterOutlet, { optional: true });
   private garmentService = inject(GarmentService);
+  private outfitService = inject(OutfitService);
+  private route = inject(ActivatedRoute);
+  private navCtrl = inject(NavController);
+  private toastCtrl = inject(ToastController);
 
   readonly categoryLabels = CATEGORY_LABELS;
 
@@ -76,6 +83,11 @@ export class StylingPage {
 
   headline = computed(() => HEADLINES[this.mode()]);
   bottomVisible = computed(() => showsBottom(this.slides(), this.selection()));
+  // Bearbeiten-Modus: Outfit aus ?outfit=<id>, „Look übernehmen“ ersetzt dessen Teile
+  editingOutfitId = signal<string | null>(null);
+  isSaving = signal<boolean>(false);
+  canApply = computed(() => this.editingOutfitId() !== null && !this.isSaving());
+
   hasJacket = computed(() => selectedGarment(this.slides(), this.selection(), 'outer') !== null);
 
   private swipers = viewChildren('swiper', { read: ElementRef });
@@ -130,6 +142,53 @@ export class StylingPage {
 
   async ionViewWillEnter() {
     await this.loadGarments();
+    // Tab-Seite bleibt gecacht: Param bei jedem Betreten neu lesen
+    const outfitId = this.route.snapshot.queryParamMap.get('outfit');
+    if (outfitId) {
+      await this.loadOutfit(outfitId);
+    } else {
+      this.editingOutfitId.set(null);
+    }
+  }
+
+  async loadOutfit(id: string): Promise<void> {
+    try {
+      const outfit = await this.outfitService.getById(id);
+      if (!outfit) {
+        this.editingOutfitId.set(null);
+        await this.showError('Outfit konnte nicht geladen werden');
+        return;
+      }
+      const items = await this.outfitService.getItems(id);
+      this.selection.set(selectionFromItems(this.slides(), items));
+      this.editingOutfitId.set(id);
+    } catch (error) {
+      console.log('Fehler beim Laden des Outfits: ', error);
+      this.editingOutfitId.set(null);
+      await this.showError('Outfit konnte nicht geladen werden');
+    }
+  }
+
+  async applyLook(): Promise<void> {
+    const id = this.editingOutfitId();
+    if (!id || this.isSaving()) {
+      return;
+    }
+    this.isSaving.set(true);
+    try {
+      await this.outfitService.saveItems(id, itemsFromSelection(this.slides(), this.selection()));
+      this.navCtrl.back();
+    } catch (error) {
+      console.log('Fehler beim Speichern des Looks: ', error);
+      await this.showError('Look konnte nicht gespeichert werden');
+    } finally {
+      this.isSaving.set(false);
+    }
+  }
+
+  private async showError(message: string): Promise<void> {
+    const toast = await this.toastCtrl.create({ message, duration: 3000, color: 'danger' });
+    await toast.present();
   }
 
   ionViewDidEnter() {
